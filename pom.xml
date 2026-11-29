@@ -14,7 +14,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>17</maven.compiler.release>
     <!-- Class with the main method; used by exec:java and the jar manifest -->
-    <main.class>com.cooke.project3.App</main.class>
+    <main.class>com.cooke.project3.main.Main</main.class>
   </properties>
 
   <dependencyManagement>
