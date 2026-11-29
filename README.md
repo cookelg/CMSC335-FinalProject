@@ -1,1 +1,19 @@
 # CMSC335-FinalProject
+
+## AI Use Disclosure
+
+This project used Anthropic's AI coding assistant, Claude Code (the command-line tool), in the limited ways listed below.
+
+### Claude Code (model Claude Opus 5.5)
+
+- **Created `CLAUDE.md`.** This is a configuration file that gives the AI assistant context about the project. It is not part of the program. It summarizes the Project 3 spec and rubric and describes the image assets in `resources/`. At Lawrence's request, the AI checked the `CLAUDE.md` files from Projects 1 and 2 and added their instruction to explain and guide rather than write the solution.
+- **Created this disclosure section.** At Lawrence's request, the AI added this section in the same format as the Project 1 and Project 2 READMEs, and keeps it updated with a log of the help it provides.
+- **Set up the Maven project.** At Lawrence's request, the AI generated the project with Maven's standard quickstart template (`maven-archetype-quickstart` 1.5, package `com.cooke.project3`), which created `pom.xml`, the `.mvn/` folder, and the template's placeholder `App.java` and `AppTest.java`. It then edited `pom.xml` to set the project URL, use the existing `resources/` folder for the images, turn on all compiler warnings (`-Xlint:all`), and add a way to run the program with `mvn compile exec:java` or `java -jar`. It ran the build, the template's test, and both run commands to check them.
+
+### Summary
+
+The AI has not written any of the program's Java code. The only Java files it created are the Maven template's placeholder `App.java` and `AppTest.java`, which it did not change.
+
+<!-- TODO: Keep this section up to date. If you use AI for anything else later (code review,
+     debugging help, explanations, test ideas, documentation), add it here, and say which
+     parts you wrote yourself. -->
