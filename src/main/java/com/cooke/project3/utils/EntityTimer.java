@@ -1,30 +1,53 @@
 package com.cooke.project3.utils;
 
 public class EntityTimer {
-    private double millisAlive = 0;
+    private double millisAliveVirtual = 0;
+    private double millisAliveActual = 0;
 
-    public void addMillis(double millis) {
-        millisAlive += millis;
+    public void addVirtualMillis(double virtualMillis) {
+        millisAliveVirtual += virtualMillis;
     }
 
-    public double getMillis() {
-        return millisAlive;
+    public void addActualMillis(long actualNanos) {
+        millisAliveActual += actualNanos / 1000000.0;
+        ;
     }
 
-    public double getSeconds() {
-        return millisAlive / 1000;
+    public double getVirtualMillis() {
+        return millisAliveVirtual;
     }
 
-    public int getMinutes() {
-        return (int) (getSeconds() / 60);
+    public double getVirtualSeconds() {
+        return millisAliveVirtual / 1000;
     }
 
-    public double getRemainderSeconds() {
-        return getSeconds() % 60;
+    public int getVirtualMinutes() {
+        return (int) (getVirtualSeconds() / 60);
+    }
+
+    public double getRemainderVirtualSeconds() {
+        return getVirtualSeconds() % 60;
+    }
+
+    public double getActualMillis() {
+        return millisAliveActual;
+    }
+
+    public double getActualSeconds() {
+        return millisAliveActual / 1000;
+    }
+
+    public int getActualMinutes() {
+        return (int) (getActualSeconds() / 60);
+    }
+
+    public double getRemainderActualSeconds() {
+        return getActualSeconds() % 60;
     }
 
     @Override
     public String toString() {
-        return String.format("%d:%.4f", getMinutes(), getRemainderSeconds());
+        return String.format("virtual time: %2d:%.4f / actual time: %2d:%.4f",
+                getVirtualMinutes(), getRemainderVirtualSeconds(), getActualMinutes(), getRemainderActualSeconds());
     }
 }

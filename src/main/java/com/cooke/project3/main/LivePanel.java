@@ -66,12 +66,15 @@ public class LivePanel extends JPanel implements Runnable {
         double intervalAccumulation = 0;
         long lastTime = System.nanoTime();
         long currentTime;
+        long timeElapsed;
         // TODO: make sure to delete this
         long frameCounter = 0;
 
         while (livePanelThread != null) {
             currentTime = System.nanoTime();
-            intervalAccumulation += (currentTime - lastTime) / deltaTime;
+            timeElapsed = currentTime - lastTime;
+            timer.addActualMillis(timeElapsed);
+            intervalAccumulation += timeElapsed / deltaTime;
             lastTime = currentTime;
 
             if (intervalAccumulation >= 1) {
@@ -102,7 +105,7 @@ public class LivePanel extends JPanel implements Runnable {
         } else if (keyH.rightPressed == true) {
             playerX += velocity;
         }
-        timer.addMillis(1000 / TICK);
+        timer.addVirtualMillis(1000 / TICK);
 
     }
 
