@@ -13,6 +13,7 @@ public class Main {
         StatusPanel statusPanel = new StatusPanel();
         JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, livePanel, statusPanel);
         window.add(splitPane);
+        livePanel.startThread();
 
         window.pack();
 

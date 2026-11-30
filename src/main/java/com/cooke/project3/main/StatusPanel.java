@@ -13,7 +13,7 @@ public class StatusPanel extends JPanel {
 
     final int tileSize = origialTileSize * scale; // 48 x 48 tile
     final int maxScreenCol = 4;
-    final int maxScreenRow = 16;
+    final int maxScreenRow = 12;
     final int screenWidth = tileSize * maxScreenCol; // 768 pixels
     final int screenHeight = tileSize * maxScreenRow; // 576 pixels
 
