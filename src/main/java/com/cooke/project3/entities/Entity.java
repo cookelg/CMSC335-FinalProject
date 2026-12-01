@@ -1,0 +1,51 @@
+package com.cooke.project3.entities;
+
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.util.EnumMap;
+import java.util.Map;
+
+import javax.imageio.ImageIO;
+
+import com.cooke.project3.utils.Direction;
+import com.cooke.project3.utils.EntityTimer;
+import com.cooke.project3.utils.SpriteState;
+
+public abstract class Entity {
+    private final Map<Direction, BufferedImage[]> images = new EnumMap<>(Direction.class);
+    protected final EntityTimer timer;
+    BufferedImage fileNotFound;
+
+    public int x;
+    public int y;
+    public Direction direction; // enum
+
+    public SpriteState state = SpriteState.DEFAULT;
+
+    public Entity() {
+        try {
+            fileNotFound = ImageIO.read(getClass().getResourceAsStream("/FileNotFound.png"));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        this.timer = new EntityTimer();
+    }
+
+    protected void loadImages(Direction d, BufferedImage[] bl) {
+        images.put(d, bl);
+    }
+
+    protected BufferedImage getImage(Direction d, int i) throws IllegalArgumentException {
+        BufferedImage[] arr = this.images.get(d);
+        if (i > arr.length - 1)
+            throw new IllegalArgumentException("Index out of range");
+        return arr[i];
+
+    }
+
+    public abstract void update(long timeElapsed);
+
+    public abstract void draw(Graphics2D g2);
+
+}

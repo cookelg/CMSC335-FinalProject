@@ -1,0 +1,5 @@
+package com.cooke.project3.utils;
+
+public enum SpriteState {
+    STOPPED, MOVING, AT_BOUNDARY, REDLIGHT, GREENLIGHT, YELLOWLIGHT, OFF, FLASHING, DEFAULT, FILENOTFOUND
+}
