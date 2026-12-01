@@ -14,7 +14,7 @@ public class CarSpawner implements Runnable {
     public final EntityCollection entities;
     public final LivePanel lp;
     public int spawnRate = 15;
-    public Thread carSpawnerThread;
+    // public Thread carSpawnerThread;
 
     public CarSpawner(EntityCollection entities, LivePanel lp, Direction d, int x, int y) {
         this.entities = entities;
@@ -24,25 +24,22 @@ public class CarSpawner implements Runnable {
         this.y = y;
     }
 
-    public void startThread() {
-        this.carSpawnerThread = new Thread(this);
-        this.carSpawnerThread.setName("Car spawner Thread");
-        this.carSpawnerThread.start();
-    }
+    // public void startThread() {
+    // this.carSpawnerThread = new Thread(this);
+    // this.carSpawnerThread.setName("Car spawner Thread");
+    // this.carSpawnerThread.start();
+    // }
 
     // TODO: still doesn't work
     @Override
     public void run() {
         try {
-            for (int i = 0; i < 10; i++) {
-                Thread.sleep((int) (spawnRate * LivePanel.FRAME_TICK_MILLI));
-                System.out.println("Adding item " + i);
-                entities.put(new Car(this.lp, this.x, this.y, this.direction), SpriteState.MOVING);
-            }
+            Thread.sleep((long) (spawnRate * LivePanel.FRAME_TICK_MILLI));
+            entities.put(new Car(this.lp, this.x, this.y, this.direction), SpriteState.MOVING);
         } catch (InterruptedException ie) {
         }
 
-        System.out.println("Producer Finished");
+        System.out.printf("Car spawned at (%d, %d)", this.x, this.y);
     }
 
 }

@@ -26,7 +26,7 @@ public class EntityDespawner implements Runnable {
     public void run() {
         try {
             while (running) {
-                Thread.sleep((int) (respawnRate * LivePanel.FRAME_TICK_MILLI));
+                Thread.sleep((long) (respawnRate * LivePanel.FRAME_TICK_MILLI));
                 int boundaryDespawns = entities.despawn(SpriteState.AT_BOUNDARY);
                 int userDespawns = entities.despawn(SpriteState.USER_DESPAWN);
 

@@ -1,5 +1,8 @@
 package com.cooke.project3.main;
 
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+
 import javax.swing.JFrame;
 import javax.swing.JSplitPane;
 
@@ -22,10 +25,10 @@ public class Main {
         CarSpawner carSpawner2 = new CarSpawner(entities, livePanel, Direction.SOUTH, livePanel.screenHeight / 2,
                 livePanel.screenWidth / 2);
 
-        livePanel.startThread();
-        despawner.startThread();
-        carSpawner.startThread();
-        carSpawner2.startThread();
+        // livePanel.startThread();
+        // despawner.startThread();
+        // carSpawner.startThread();
+        // carSpawner2.startThread();
 
         StatusPanel statusPanel = new StatusPanel();
         JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, livePanel, statusPanel);
@@ -34,5 +37,30 @@ public class Main {
 
         window.setLocationRelativeTo(null);
         window.setVisible(true);
+
+        Executor executor = Executors.newFixedThreadPool(3);
+        // TODO: LEFT OFF HERE W/ EXECUTORS
+        executor.execute(despawner);
+
+        // frame rate control uses delta time accumulation
+        double deltaTime = LivePanel.FRAME_TICK_NANO;
+        double intervalAccumulation = 0;
+        long lastTime = System.nanoTime();
+        long currentTime;
+        long timeElapsed;
+        while (true) {
+            currentTime = System.nanoTime();
+            timeElapsed = currentTime - lastTime;
+            intervalAccumulation += timeElapsed / deltaTime;
+            lastTime = currentTime;
+
+            if (intervalAccumulation >= 1) {
+                // When the appropriate amount of time has passed:
+                // 1) update the information for all objects,
+                // 2) draw all objects to the screen.
+
+                intervalAccumulation--;
+            }
+        }
     }
 }

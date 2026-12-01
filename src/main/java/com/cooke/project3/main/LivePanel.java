@@ -27,17 +27,6 @@ public class LivePanel extends JPanel implements Runnable {
     public final int screenWidth = tileSize * maxScreenCol; // 768 pixels
     public final int screenHeight = tileSize * maxScreenRow; // 576 pixels
 
-    // TODO: delete this before turn in: KeyHandler
-    // KeyHandler keyH = new KeyHandler();
-    EntityTimer timer = new EntityTimer();
-
-    // TODO: implement an ArrayList to contain the various entities. below is
-    // temporary
-    // Car car = new Car(this, keyH);
-
-    // public final ArrayList<Entity> entities = new ArrayList<>();
-    // int entityCap = 5;
-    // int numberOfEntities = 0;
     public final EntityCollection entities;
 
     // Thead controls
@@ -50,29 +39,9 @@ public class LivePanel extends JPanel implements Runnable {
         this.setBackground(Color.BLACK);
         this.setDoubleBuffered(true);
 
-        // TODO: delete this before turn in: KeyHandler
-        // this.addKeyListener(keyH);
-
         this.setFocusable(true);
         this.entities = entities;
     }
-
-    // TODO: Delete later. was not cute
-    //
-    // public void put(Entity ent) {
-    // try {
-    // entityListLock.lock();
-    // while (entityCap >= entities.size()) {
-    // _needsEmptySpace.await();
-    // }
-    // entities.add(ent);
-    // numberOfEntities++;
-    //
-    // } catch (InterruptedException e) {
-    // } finally {
-    // entityListLock.unlock();
-    // }
-    // }
 
     public void startThread() {
         livePanelThread = new Thread(this);
@@ -92,30 +61,19 @@ public class LivePanel extends JPanel implements Runnable {
         long lastTime = System.nanoTime();
         long currentTime;
         long timeElapsed;
-        // TODO: make sure to delete this
-        long frameCounter = 0;
+        currentTime = System.nanoTime();
+        timeElapsed = currentTime - lastTime;
+        intervalAccumulation += timeElapsed / deltaTime;
+        lastTime = currentTime;
 
-        while (running) {
-            currentTime = System.nanoTime();
-            timeElapsed = currentTime - lastTime;
-            timer.addActualMillis(timeElapsed);
-            intervalAccumulation += timeElapsed / deltaTime;
-            lastTime = currentTime;
+        if (intervalAccumulation >= 1) {
+            // When the appropriate amount of time has passed:
+            // 1) update the information for all objects,
+            // 2) draw all objects to the screen.
+            entities.updateEntities(timeElapsed);
+            repaint();
 
-            if (intervalAccumulation >= 1) {
-                // When the appropriate amount of time has passed:
-                // 1) update the information for all objects,
-                // 2) draw all objects to the screen.
-                entities.updateEntities(timeElapsed);
-                repaint();
-                // TODO: delete before turn in
-                frameCounter++;
-                if (frameCounter >= FPS - 5) {
-                    System.out.println(timer + "\nActive Threads: " + Thread.activeCount());
-                    frameCounter = 0;
-                }
-                intervalAccumulation--;
-            }
+            intervalAccumulation--;
         }
     }
 
