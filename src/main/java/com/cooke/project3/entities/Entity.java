@@ -19,8 +19,8 @@ public abstract class Entity {
 
     public int x;
     public int y;
+    // TODO: refactor to private, get using getters/setters
     public Direction direction; // enum
-
     public SpriteState state = SpriteState.DEFAULT;
 
     public Entity() {
@@ -42,6 +42,22 @@ public abstract class Entity {
             throw new IllegalArgumentException("Index out of range");
         return arr[i];
 
+    }
+
+    public Direction getDirection() {
+        return this.direction;
+    }
+
+    public SpriteState getState() {
+        return this.state;
+    }
+
+    public void setState(SpriteState s) {
+        this.state = s;
+    }
+
+    public void setDirection(Direction d) {
+        this.direction = d;
     }
 
     public abstract void update(long timeElapsed);

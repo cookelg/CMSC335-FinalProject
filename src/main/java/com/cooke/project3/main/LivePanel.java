@@ -4,17 +4,11 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.util.ArrayList;
-import java.util.concurrent.locks.Condition;
-import java.util.concurrent.locks.ReentrantLock;
 
 import javax.swing.JPanel;
 
-import com.cooke.project3.entities.Car;
-import com.cooke.project3.entities.Entity;
-import com.cooke.project3.utils.Direction;
+import com.cooke.project3.utils.EntityCollection;
 import com.cooke.project3.utils.EntityTimer;
-import com.cooke.project3.utils.SpriteState;
 
 public class LivePanel extends JPanel implements Runnable {
     // used to control the time in the game loop
@@ -41,17 +35,17 @@ public class LivePanel extends JPanel implements Runnable {
     // temporary
     // Car car = new Car(this, keyH);
 
-    public final ArrayList<Entity> entities = new ArrayList<>();
-    int entityCap = 5;
-    int numberOfEntities = 0;
+    // public final ArrayList<Entity> entities = new ArrayList<>();
+    // int entityCap = 5;
+    // int numberOfEntities = 0;
+    public final EntityCollection entities;
 
     // Thead controls
-    private ReentrantLock entityListLock = new ReentrantLock();
-    private Condition _needsEmptySpace = entityListLock.newCondition();
+    private volatile boolean running = true;
 
     Thread livePanelThread;
 
-    public LivePanel() {
+    public LivePanel(EntityCollection entities) {
         this.setPreferredSize(new Dimension(screenWidth, screenHeight));
         this.setBackground(Color.BLACK);
         this.setDoubleBuffered(true);
@@ -60,28 +54,34 @@ public class LivePanel extends JPanel implements Runnable {
         // this.addKeyListener(keyH);
 
         this.setFocusable(true);
+        this.entities = entities;
     }
 
-    // TODO: does not work yet.
-    public void put(Entity ent) {
-        try {
-            entityListLock.lock();
-            while (entityCap >= entities.size()) {
-                _needsEmptySpace.await();
-            }
-            entities.add(ent);
-            numberOfEntities++;
-
-        } catch (InterruptedException e) {
-        } finally {
-            entityListLock.unlock();
-        }
-    }
+    // TODO: Delete later. was not cute
+    //
+    // public void put(Entity ent) {
+    // try {
+    // entityListLock.lock();
+    // while (entityCap >= entities.size()) {
+    // _needsEmptySpace.await();
+    // }
+    // entities.add(ent);
+    // numberOfEntities++;
+    //
+    // } catch (InterruptedException e) {
+    // } finally {
+    // entityListLock.unlock();
+    // }
+    // }
 
     public void startThread() {
         livePanelThread = new Thread(this);
         livePanelThread.setName("LivePanel");
         livePanelThread.start();
+    }
+
+    public void stop() {
+        this.running = false;
     }
 
     @Override
@@ -95,15 +95,7 @@ public class LivePanel extends JPanel implements Runnable {
         // TODO: make sure to delete this
         long frameCounter = 0;
 
-        entities.add(new Car(this, 0, 0, Direction.SOUTH));
-        entities.add(new Car(this, screenWidth / 2, screenHeight / 2,
-                Direction.NORTH));
-        entities.add(new Car(this, screenWidth / 2, screenHeight / 2,
-                Direction.EAST));
-        entities.add(new Car(this, screenWidth / 2, screenHeight / 2,
-                Direction.WEST));
-
-        while (livePanelThread != null) {
+        while (running) {
             currentTime = System.nanoTime();
             timeElapsed = currentTime - lastTime;
             timer.addActualMillis(timeElapsed);
@@ -114,7 +106,7 @@ public class LivePanel extends JPanel implements Runnable {
                 // When the appropriate amount of time has passed:
                 // 1) update the information for all objects,
                 // 2) draw all objects to the screen.
-                update(timeElapsed);
+                entities.updateEntities(timeElapsed);
                 repaint();
                 // TODO: delete before turn in
                 frameCounter++;
@@ -127,22 +119,6 @@ public class LivePanel extends JPanel implements Runnable {
         }
     }
 
-    public void update(long timeElapsed) {
-        timer.addVirtualMillis(1000 / FPS);
-        // update all entities
-        for (int i = 0; i < entities.size(); i++) {
-            Entity entity = entities.get(i);
-            entity.update(timeElapsed);
-            if (entity.state == SpriteState.AT_BOUNDARY) {
-                entities.remove(i);
-                // numberOfEntities--;
-                // if (entityListLock.hasWaiters(_needsEmptySpace))
-                // _needsEmptySpace.signal();
-            }
-        }
-        // car.update(timeElapsed);
-    }
-
     public void paintComponent(Graphics g) {
 
         super.paintComponent(g);
@@ -152,9 +128,7 @@ public class LivePanel extends JPanel implements Runnable {
         // TODO: delete temporary testing code
 
         // draw all entities
-        for (Entity entity : entities) {
-            entity.draw(g2);
-        }
+        entities.drawEntities(g2);
         // car.draw(g2);
 
         g2.dispose();

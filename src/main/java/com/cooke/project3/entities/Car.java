@@ -29,7 +29,6 @@ public class Car extends Entity {
         this.y = y;
         this.direction = direction;
         this.velocity = 2;
-        this.state = SpriteState.MOVING;
         loadImages();
     }
 
