@@ -29,7 +29,7 @@ public class Main {
         CarSpawner carSpawnerSouth = new CarSpawner(entities, livePanel, Direction.SOUTH, livePanel.screenHeight / 2,
                 livePanel.screenWidth / 2, 25);
 
-        StatusPanel statusPanel = new StatusPanel();
+        StatusPanel statusPanel = new StatusPanel(livePanel, entities);
         JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, livePanel, statusPanel);
         window.add(splitPane);
         window.pack();

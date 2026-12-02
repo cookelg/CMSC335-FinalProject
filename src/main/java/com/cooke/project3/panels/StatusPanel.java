@@ -2,24 +2,38 @@ package com.cooke.project3.panels;
 
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.event.ActionEvent;
 
+import javax.swing.JButton;
 import javax.swing.JPanel;
+
+import com.cooke.project3.main.Settings;
+import com.cooke.project3.utils.Direction;
+import com.cooke.project3.utils.EntityCollection;
 
 public class StatusPanel extends JPanel {
 
-    // Screen Settings
-    final int origialTileSize = 16; // 16 x 16 tile
-    final int scale = 3;
+    final int screenWidth = Settings.screenWidth;
+    final int screenHeight = Settings.screenHeight;
+    JButton jbtn1 = new JButton("BUTTON1");
+    JButton jbtn2 = new JButton("SPAWN");
+    JButton jbtn3 = new JButton("BUTTON3");
+    private final EntityCollection entities;
+    private final LivePanel lp;
 
-    final int tileSize = origialTileSize * scale; // 48 x 48 tile
-    final int maxScreenCol = 4;
-    final int maxScreenRow = 12;
-    final int screenWidth = tileSize * maxScreenCol; // 768 pixels
-    final int screenHeight = tileSize * maxScreenRow; // 576 pixels
-
-    public StatusPanel() {
+    public StatusPanel(LivePanel lp, EntityCollection entities) {
+        super(new FlowLayout());
+        this.entities = entities;
+        this.lp = lp;
         this.setPreferredSize(new Dimension(screenWidth, screenHeight));
         this.setBackground(Color.WHITE);
         this.setDoubleBuffered(true);
+        jbtn1.addActionListener((ActionEvent e) -> System.out.println("1 PRESSED"));
+        jbtn2.addActionListener((ActionEvent e) -> this.entities.spawn(this.lp, 500, 500, Direction.NORTH, 100));
+        jbtn3.addActionListener((ActionEvent e) -> System.out.println("3 PRESSED"));
+        this.add(jbtn1);
+        this.add(jbtn2);
+        this.add(jbtn3);
     }
 }

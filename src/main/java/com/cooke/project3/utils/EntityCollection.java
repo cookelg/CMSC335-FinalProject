@@ -41,6 +41,19 @@ public class EntityCollection {
         return despawns;
     }
 
+    public void killAll() {
+        if (entityCount > 0) {
+            try {
+                entitiesLock.lock();
+                entities.clear();
+                if (entitiesLock.hasWaiters(_needsEmptySpace))
+                    _needsEmptySpace.signal();
+            } finally {
+                entitiesLock.unlock();
+            }
+        }
+    }
+
     public void forceDespawn(SpriteState state) {
         try {
             entitiesLock.lock();
