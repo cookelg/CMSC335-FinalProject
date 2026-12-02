@@ -1,4 +1,4 @@
-package com.cooke.project3.main;
+package com.cooke.project3.panels;
 
 import java.awt.Color;
 import java.awt.Dimension;

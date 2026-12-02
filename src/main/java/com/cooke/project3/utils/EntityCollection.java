@@ -5,11 +5,12 @@ import java.util.ArrayList;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
+import com.cooke.project3.entities.Car;
 import com.cooke.project3.entities.Entity;
+import com.cooke.project3.panels.LivePanel;
 
 public class EntityCollection {
     private ReentrantLock entitiesLock = new ReentrantLock();
-    private Condition _needsEntity = entitiesLock.newCondition();
     private Condition _needsEmptySpace = entitiesLock.newCondition();
 
     private ArrayList<Entity> entities = new ArrayList<>();
@@ -24,25 +25,49 @@ public class EntityCollection {
         int despawns = 0;
         try {
             entitiesLock.lock();
-            while (entityCount == 0) {
-                _needsEntity.await();
-            }
             for (int i = 0; i < entities.size(); i++) {
                 Entity entity = entities.get(i);
                 if (entity.state.equals(state)) {
                     entities.remove(i);
                     despawns++;
+                    this.entityCount--;
                 }
             }
-            if (entitiesLock.hasWaiters(_needsEmptySpace))
+            if (despawns > 0 && entitiesLock.hasWaiters(_needsEmptySpace))
                 _needsEmptySpace.signal();
-
-        } catch (InterruptedException e) {
-            e.printStackTrace();
         } finally {
             entitiesLock.unlock();
         }
         return despawns;
+    }
+
+    public void forceDespawn(SpriteState state) {
+        try {
+            entitiesLock.lock();
+            for (int i = 0; i < entities.size(); i++) {
+                Entity entity = entities.get(i);
+                if (entity.state.equals(state)) {
+                    entities.remove(i);
+                    this.entityCount--;
+                }
+            }
+            if (entitiesLock.hasWaiters(_needsEmptySpace))
+                _needsEmptySpace.signal();
+        } finally {
+            entitiesLock.unlock();
+        }
+    }
+
+    public void spawn(LivePanel lp, int x, int y, Direction direction, int velocity) {
+        try {
+            entitiesLock.lock();
+            Car car = new Car(lp, x, y, direction);
+            car.setVelocity(velocity);
+            entities.add(car);
+            this.entityCount++;
+        } finally {
+            entitiesLock.unlock();
+        }
     }
 
     public void put(Entity ent, SpriteState st) {
@@ -53,11 +78,7 @@ public class EntityCollection {
             }
             ent.setState(st);
             entities.add(ent);
-            this.capacity++;
-
-            if (entitiesLock.hasWaiters(_needsEntity)) {
-                _needsEntity.signal();
-            }
+            this.entityCount++;
 
         } catch (InterruptedException e) {
             e.printStackTrace();
@@ -67,17 +88,13 @@ public class EntityCollection {
 
     }
 
-    public void updateEntities(long timeElapsed) {
+    public void updateEntities() {
         try {
             entitiesLock.lock();
-            while (entityCount == 0) {
-                _needsEntity.await();
-            }
+
             for (Entity entity : entities) {
-                entity.update(timeElapsed);
+                entity.update();
             }
-        } catch (InterruptedException e) {
-            e.printStackTrace();
         } finally {
             entitiesLock.unlock();
         }
@@ -86,14 +103,9 @@ public class EntityCollection {
     public void drawEntities(Graphics2D g2) {
         try {
             entitiesLock.lock();
-            while (entityCount == 0) {
-                _needsEntity.await();
-            }
             for (Entity entity : entities) {
                 entity.draw(g2);
             }
-        } catch (InterruptedException e) {
-            e.printStackTrace();
         } finally {
             entitiesLock.unlock();
         }

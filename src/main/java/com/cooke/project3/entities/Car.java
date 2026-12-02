@@ -6,22 +6,13 @@ import java.io.IOException;
 
 import javax.imageio.ImageIO;
 
-import com.cooke.project3.main.LivePanel;
+import com.cooke.project3.panels.LivePanel;
 import com.cooke.project3.utils.Direction;
 import com.cooke.project3.utils.SpriteState;
 
 public class Car extends Entity {
     private int velocity;
     private final LivePanel lp;
-    // TODO: Key handler for testing only
-    // private final KeyHandler keyH;
-
-    // public Car(LivePanel lp, KeyHandler keyH) {
-    // this.lp = lp;
-    // this.keyH = keyH;
-    // setDefaultValues();
-    // loadImages();
-    // }
 
     public Car(LivePanel lp, int x, int y, Direction direction) {
         this.lp = lp;
@@ -31,18 +22,6 @@ public class Car extends Entity {
         this.velocity = 2;
         loadImages();
     }
-
-    // TODO: this will change with the actual implementation
-    //
-    // public void setDefaultValues() {
-    // this.x = 100;
-    // this.y = 100;
-    // this.velocity = 2;
-    //
-    // // inherited data members
-    // this.direction = Direction.NORTH;
-    // this.state = SpriteState.STOPPED;
-    // }
 
     public void loadImages() {
         try {
@@ -85,11 +64,10 @@ public class Car extends Entity {
     }
 
     @Override
-    public void update(long timeElapsed) {
+    public void update() {
 
         // increment timers
         this.timer.addVirtualMillis(LivePanel.FRAME_TICK_MILLI);
-        this.timer.addActualMillis(timeElapsed);
 
         switch (this.direction) {
             case NORTH:
@@ -118,27 +96,6 @@ public class Car extends Entity {
                     this.state = SpriteState.AT_BOUNDARY;
                 break;
         }
-
-        // TODO: delete these before turn in: KeyHandler
-        //
-        // if (keyH.upPressed) {
-        // this.direction = Direction.NORTH;
-        // if (this.y >= 0)
-        // this.y -= this.velocity;
-        // } else if (keyH.downPressed) {
-        // this.direction = Direction.SOUTH;
-        // if (this.y < lp.screenHeight - 32)
-        // this.y += this.velocity;
-        // } else if (keyH.leftPressed) {
-        // this.direction = Direction.WEST;
-        // if (this.x >= 0)
-        // this.x -= this.velocity;
-        // } else if (keyH.rightPressed) {
-        // this.direction = Direction.EAST;
-        // if (this.x < lp.screenWidth - 32)
-        // this.x += this.velocity;
-        // }
-
     }
 
     @Override
@@ -150,5 +107,13 @@ public class Car extends Entity {
 
         g2.drawImage(image, this.x, this.y, 32, 32, null);
 
+    }
+
+    public int getVelocity() {
+        return this.velocity;
+    }
+
+    public void setVelocity(int velocity) {
+        this.velocity = velocity;
     }
 }

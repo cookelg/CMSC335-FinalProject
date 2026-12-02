@@ -2,14 +2,18 @@ package com.cooke.project3.main;
 
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import javax.swing.JFrame;
 import javax.swing.JSplitPane;
 
-import com.cooke.project3.entities.CarSpawner;
+import com.cooke.project3.panels.LivePanel;
+import com.cooke.project3.panels.StatusPanel;
+import com.cooke.project3.tasks.CarSpawner;
 import com.cooke.project3.utils.Direction;
 import com.cooke.project3.utils.EntityCollection;
-import com.cooke.project3.utils.EntityDespawner;
+import com.cooke.project3.tasks.EntityDespawner;
 
 public class Main {
     public static void main(String[] args) {
@@ -20,15 +24,10 @@ public class Main {
         EntityCollection entities = new EntityCollection(5);
         EntityDespawner despawner = new EntityDespawner(entities);
         LivePanel livePanel = new LivePanel(entities);
-        CarSpawner carSpawner = new CarSpawner(entities, livePanel, Direction.NORTH, livePanel.screenHeight / 2,
-                livePanel.screenWidth / 2);
-        CarSpawner carSpawner2 = new CarSpawner(entities, livePanel, Direction.SOUTH, livePanel.screenHeight / 2,
-                livePanel.screenWidth / 2);
-
-        // livePanel.startThread();
-        // despawner.startThread();
-        // carSpawner.startThread();
-        // carSpawner2.startThread();
+        CarSpawner carSpawnerNorth = new CarSpawner(entities, livePanel, Direction.NORTH, livePanel.screenHeight / 2,
+                livePanel.screenWidth / 2, 15);
+        CarSpawner carSpawnerSouth = new CarSpawner(entities, livePanel, Direction.SOUTH, livePanel.screenHeight / 2,
+                livePanel.screenWidth / 2, 25);
 
         StatusPanel statusPanel = new StatusPanel();
         JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, livePanel, statusPanel);
@@ -38,10 +37,15 @@ public class Main {
         window.setLocationRelativeTo(null);
         window.setVisible(true);
 
-        Executor executor = Executors.newFixedThreadPool(3);
-        // TODO: LEFT OFF HERE W/ EXECUTORS
-        executor.execute(despawner);
+        Executor displayThread = Executors.newSingleThreadExecutor();
+        ScheduledExecutorService serviceThread = Executors.newScheduledThreadPool(3);
 
+        serviceThread.scheduleWithFixedDelay(despawner, 10, (long) (LivePanel.FRAME_TICK_MILLI * 15),
+                TimeUnit.MILLISECONDS);
+        serviceThread.scheduleWithFixedDelay(carSpawnerNorth, 0, 1, TimeUnit.SECONDS);
+        serviceThread.scheduleWithFixedDelay(carSpawnerSouth, 0, 1, TimeUnit.SECONDS);
+
+        Runtime.getRuntime().addShutdownHook(new Thread(serviceThread::shutdown));
         // frame rate control uses delta time accumulation
         double deltaTime = LivePanel.FRAME_TICK_NANO;
         double intervalAccumulation = 0;
@@ -58,6 +62,7 @@ public class Main {
                 // When the appropriate amount of time has passed:
                 // 1) update the information for all objects,
                 // 2) draw all objects to the screen.
+                displayThread.execute(livePanel);
 
                 intervalAccumulation--;
             }

@@ -1,4 +1,4 @@
-package com.cooke.project3.main;
+package com.cooke.project3.panels;
 
 import java.awt.Color;
 import java.awt.Dimension;
@@ -8,7 +8,6 @@ import java.awt.Graphics2D;
 import javax.swing.JPanel;
 
 import com.cooke.project3.utils.EntityCollection;
-import com.cooke.project3.utils.EntityTimer;
 
 public class LivePanel extends JPanel implements Runnable {
     // used to control the time in the game loop
@@ -29,52 +28,18 @@ public class LivePanel extends JPanel implements Runnable {
 
     public final EntityCollection entities;
 
-    // Thead controls
-    private volatile boolean running = true;
-
-    Thread livePanelThread;
-
     public LivePanel(EntityCollection entities) {
         this.setPreferredSize(new Dimension(screenWidth, screenHeight));
         this.setBackground(Color.BLACK);
         this.setDoubleBuffered(true);
-
         this.setFocusable(true);
         this.entities = entities;
     }
 
-    public void startThread() {
-        livePanelThread = new Thread(this);
-        livePanelThread.setName("LivePanel");
-        livePanelThread.start();
-    }
-
-    public void stop() {
-        this.running = false;
-    }
-
     @Override
     public void run() {
-        // frame rate control uses delta time accumulation
-        double deltaTime = FRAME_TICK_NANO;
-        double intervalAccumulation = 0;
-        long lastTime = System.nanoTime();
-        long currentTime;
-        long timeElapsed;
-        currentTime = System.nanoTime();
-        timeElapsed = currentTime - lastTime;
-        intervalAccumulation += timeElapsed / deltaTime;
-        lastTime = currentTime;
-
-        if (intervalAccumulation >= 1) {
-            // When the appropriate amount of time has passed:
-            // 1) update the information for all objects,
-            // 2) draw all objects to the screen.
-            entities.updateEntities(timeElapsed);
-            repaint();
-
-            intervalAccumulation--;
-        }
+        entities.updateEntities();
+        repaint();
     }
 
     public void paintComponent(Graphics g) {
