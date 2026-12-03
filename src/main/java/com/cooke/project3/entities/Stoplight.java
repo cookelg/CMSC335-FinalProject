@@ -1,6 +1,7 @@
 package com.cooke.project3.entities;
 
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 
@@ -15,21 +16,42 @@ public class Stoplight extends Entity {
     long currentStateTime = 0;
     long greenTimer = 10 * secToMilli;
     long yellowTimer = 2 * secToMilli;
+    long offTimer = secToMilli / 4;
+    long bothRedPause = yellowTimer;
+    boolean verticalTrafficGreen;
+    boolean horizontalTrafficGreen;
+    boolean verticalTrafficYellow;
+    boolean horizontalTrafficYellow;
+    boolean verticalTrafficRed;
+    boolean horizontalTrafficRed;
+
+    // TODO: delete, redone logic
     long redTimer = 10 * secToMilli;
-    long offTimer = secToMilli / 2;
     boolean greenBeforeOff;
     boolean yellowBeforeOff;
     boolean redBeforeOff;
 
+    Point centerGridP;
+    Point bottomLightP;
+    Point bottomlightBoundaryP;
+    Point rightLightP;
+    Point rightlightBoundaryP;
+    Point topLightP;
+    Point toplightBoundaryP;
+    Point leftLightP;
+    Point leftlightBoundaryP;
+
     public Stoplight(int x, int y, Direction direction) {
         this.x = x;
         this.y = y;
+        this.centerGridP = Settings.getTileUpperLeftCoord(new Point(x, y));
         this.direction = direction;
         this.setState(SpriteState.REDLIGHT);
         redBeforeOff = true;
         greenBeforeOff = false;
         yellowBeforeOff = false;
         loadImages();
+        loadIntersectionPoints();
     }
 
     public void loadImages() {
@@ -71,6 +93,7 @@ public class Stoplight extends Entity {
         }
     }
 
+    // TODO: LEFT OFF HERE, DONT COMPILE TILL DONE
     public BufferedImage getImage(Direction d) {
         try {
             switch (this.getState()) {
@@ -91,61 +114,134 @@ public class Stoplight extends Entity {
         }
     }
 
+    public void loadIntersectionPoints() {
+        int centerX = centerGridP.x;
+        int centerY = centerGridP.y;
+        bottomLightP = new Point(centerX, centerY + 1);
+        bottomlightBoundaryP = new Point(centerX + 1, centerY + 2);
+        rightLightP = new Point(centerX + 1, centerY);
+        rightlightBoundaryP = new Point(centerX + 2, centerY - 1);
+        topLightP = new Point(centerX, centerY - 1);
+        toplightBoundaryP = new Point(centerX - 1, centerY - 2);
+        leftLightP = new Point(centerX - 1, centerY);
+        leftlightBoundaryP = new Point(centerX - 2, centerY + 1);
+    }
+
     @Override
     public void update() {
         this.timer.addVirtualMillis(Settings.FRAME_TICK_MILLI);
         this.currentStateTime += Settings.FRAME_TICK_MILLI;
         switch (this.getState()) {
-            case REDLIGHT:
-                if (this.currentStateTime >= this.redTimer) {
-                    this.setState(SpriteState.OFF);
-                    currentStateTime = 0;
-                    redBeforeOff = true;
-                }
-                break;
-            case YELLOWLIGHT:
-                if (this.currentStateTime >= this.yellowTimer) {
-                    this.setState(SpriteState.OFF);
-                    currentStateTime = 0;
-                    yellowBeforeOff = true;
-                }
-                break;
-            case GREENLIGHT:
+            case V_TRAFFIC_GREEN:
                 if (this.currentStateTime >= this.greenTimer) {
-                    this.setState(SpriteState.OFF);
+                    this.setState(SpriteState.V_TRAFFIC_OFF);
                     currentStateTime = 0;
-                    greenBeforeOff = true;
+
+                    verticalTrafficGreen = false;
+                    verticalTrafficYellow = true;
+                    verticalTrafficRed = false;
+                    horizontalTrafficGreen = false;
+                    horizontalTrafficYellow = false;
+                    horizontalTrafficRed = false;
+                }
+                break;
+            case V_TRAFFIC_YELLOW:
+                if (this.currentStateTime >= this.yellowTimer) {
+                    this.setState(SpriteState.V_TRAFFIC_OFF);
+                    currentStateTime = 0;
+
+                    verticalTrafficGreen = false;
+                    verticalTrafficYellow = false;
+                    verticalTrafficRed = true;
+                    horizontalTrafficGreen = false;
+                    horizontalTrafficYellow = false;
+                    horizontalTrafficRed = false;
+                }
+                break;
+            case H_TRAFFIC_GREEN:
+                if (this.currentStateTime >= this.greenTimer) {
+                    this.setState(SpriteState.H_TRAFFIC_OFF);
+                    currentStateTime = 0;
+
+                    verticalTrafficGreen = false;
+                    verticalTrafficYellow = false;
+                    verticalTrafficRed = false;
+                    horizontalTrafficGreen = false;
+                    horizontalTrafficYellow = true;
+                    horizontalTrafficRed = false;
+                }
+                break;
+            case H_TRAFFIC_YELLOW:
+                if (this.currentStateTime >= this.yellowTimer) {
+                    this.setState(SpriteState.H_TRAFFIC_OFF);
+                    currentStateTime = 0;
+
+                    verticalTrafficGreen = false;
+                    verticalTrafficYellow = false;
+                    verticalTrafficRed = false;
+                    horizontalTrafficGreen = false;
+                    horizontalTrafficYellow = false;
+                    horizontalTrafficRed = true;
+
+                }
+                break;
+            case ALL_RED:
+                if (this.currentStateTime >= this.bothRedPause) {
+                    if (verticalTrafficRed) {
+                        this.setState(SpriteState.H_TRAFFIC_OFF);
+                        horizontalTrafficGreen = true;
+                        verticalTrafficRed = false;
+                    }
+                    if (horizontalTrafficRed) {
+                        this.setState(SpriteState.V_TRAFFIC_OFF);
+                        verticalTrafficGreen = true;
+                        horizontalTrafficRed = false;
+                    }
+                    currentStateTime = 0;
                 }
                 break;
             case OFF:
                 if (this.currentStateTime >= this.offTimer) {
-                    if (redBeforeOff) {
-                        this.setState(SpriteState.GREENLIGHT);
-                        redBeforeOff = false;
-                        greenBeforeOff = true;
+                    if (horizontalTrafficGreen) {
+                        this.setState(SpriteState.H_TRAFFIC_GREEN);
                         currentStateTime = 0;
-                    } else if (greenBeforeOff) {
-                        this.setState(SpriteState.YELLOWLIGHT);
-                        greenBeforeOff = false;
-                        yellowBeforeOff = true;
+                    } else if (verticalTrafficGreen) {
+                        this.setState(SpriteState.V_TRAFFIC_GREEN);
                         currentStateTime = 0;
-                    } else if (yellowBeforeOff) {
-                        this.setState(SpriteState.REDLIGHT);
-                        yellowBeforeOff = false;
-                        redBeforeOff = true;
+                    } else if (horizontalTrafficYellow) {
+                        this.setState(SpriteState.H_TRAFFIC_YELLOW);
+                        currentStateTime = 0;
+                    } else if (verticalTrafficYellow) {
+                        this.setState(SpriteState.V_TRAFFIC_YELLOW);
+                        currentStateTime = 0;
+                    } else if (verticalTrafficRed || horizontalTrafficRed) {
+                        this.setState(SpriteState.ALL_RED);
                         currentStateTime = 0;
                     } else {
-                        this.setState(SpriteState.DEFAULT);
+                        this.setState(SpriteState.ALL_RED);
+
+                        verticalTrafficGreen = false;
+                        verticalTrafficYellow = false;
+                        verticalTrafficRed = false;
+                        horizontalTrafficGreen = false;
+                        horizontalTrafficYellow = false;
+                        horizontalTrafficRed = true;
+
                         currentStateTime = 0;
                     }
                 }
                 break;
             default:
-                this.setState(SpriteState.DEFAULT);
+                this.setState(SpriteState.ALL_RED);
+
+                verticalTrafficGreen = false;
+                verticalTrafficYellow = false;
+                verticalTrafficRed = false;
+                horizontalTrafficGreen = false;
+                horizontalTrafficYellow = false;
+                horizontalTrafficRed = true;
                 currentStateTime = 0;
-
         }
-
     }
 
     @Override
