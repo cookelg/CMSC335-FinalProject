@@ -7,7 +7,10 @@ import java.awt.Graphics2D;
 
 import javax.swing.JPanel;
 
+import com.cooke.project3.main.Settings;
+import com.cooke.project3.tiles.TileManager;
 import com.cooke.project3.utils.EntityCollection;
+import com.cooke.project3.utils.MouseLocationTracker;
 
 public class LivePanel extends JPanel implements Runnable {
     // used to control the time in the game loop
@@ -17,23 +20,25 @@ public class LivePanel extends JPanel implements Runnable {
     public static final double FRAME_TICK_NANO = 1000000 * FRAME_TICK_MILLI; // milli-seconds
 
     // Screen Settings
-    final int origialTileSize = 16; // 16 x 16 tile
-    final int scale = 3;
-
-    final int tileSize = origialTileSize * scale; // 48 x 48 tile
-    final int maxScreenCol = 16;
-    final int maxScreenRow = 12;
-    public final int screenWidth = tileSize * maxScreenCol; // 768 pixels
-    public final int screenHeight = tileSize * maxScreenRow; // 576 pixels
+    // final int origialTileSize = 16; // 16 x 16 tile
+    // final int scale = 3;
+    //
+    // final int tileSize = origialTileSize * scale; // 48 x 48 tile
+    // final int maxScreenCol = 16;
+    // final int maxScreenRow = 12;
+    // public final int screenWidth = tileSize * maxScreenCol; // 768 pixels
+    // public final int screenHeight = tileSize * maxScreenRow; // 576 pixels
 
     public final EntityCollection entities;
+    public final TileManager tileM;
 
-    public LivePanel(EntityCollection entities) {
-        this.setPreferredSize(new Dimension(screenWidth, screenHeight));
+    public LivePanel(EntityCollection entities, TileManager tileM) {
+        this.setPreferredSize(new Dimension(Settings.screenWidth, Settings.screenHeight));
         this.setBackground(Color.BLACK);
         this.setDoubleBuffered(true);
         this.setFocusable(true);
         this.entities = entities;
+        this.tileM = tileM;
     }
 
     @Override
@@ -50,6 +55,7 @@ public class LivePanel extends JPanel implements Runnable {
 
         // TODO: delete temporary testing code
 
+        tileM.draw(g2);
         // draw all entities
         entities.drawEntities(g2);
         // car.draw(g2);

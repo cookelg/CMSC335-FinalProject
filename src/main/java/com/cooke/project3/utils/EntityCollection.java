@@ -71,10 +71,10 @@ public class EntityCollection {
         }
     }
 
-    public void spawn(LivePanel lp, int x, int y, Direction direction, int velocity) {
+    public void spawn(int x, int y, Direction direction, int velocity) {
         try {
             entitiesLock.lock();
-            Car car = new Car(lp, x, y, direction);
+            Car car = new Car(x, y, direction);
             car.setVelocity(velocity);
             entities.add(car);
             this.entityCount++;

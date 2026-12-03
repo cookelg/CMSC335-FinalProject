@@ -6,16 +6,15 @@ import java.io.IOException;
 
 import javax.imageio.ImageIO;
 
+import com.cooke.project3.main.Settings;
 import com.cooke.project3.panels.LivePanel;
 import com.cooke.project3.utils.Direction;
 import com.cooke.project3.utils.SpriteState;
 
 public class Car extends Entity {
     private int velocity;
-    private final LivePanel lp;
 
-    public Car(LivePanel lp, int x, int y, Direction direction) {
-        this.lp = lp;
+    public Car(int x, int y, Direction direction) {
         this.x = x;
         this.y = y;
         this.direction = direction;
@@ -78,13 +77,13 @@ public class Car extends Entity {
                 }
                 break;
             case SOUTH:
-                if (this.y < lp.screenHeight - 32)
+                if (this.y < Settings.screenHeight - Settings.tileSize)
                     this.y += this.velocity / 2;
                 else
                     this.state = SpriteState.AT_BOUNDARY;
                 break;
             case EAST:
-                if (this.x < lp.screenWidth - 32)
+                if (this.x < Settings.screenWidth - Settings.tileSize)
                     this.x += this.velocity / 2;
                 else
                     this.state = SpriteState.AT_BOUNDARY;
@@ -105,7 +104,7 @@ public class Car extends Entity {
 
         image = getImage(this.direction);
 
-        g2.drawImage(image, this.x, this.y, 32, 32, null);
+        g2.drawImage(image, this.x, this.y, Settings.tileSize, Settings.tileSize, null);
 
     }
 

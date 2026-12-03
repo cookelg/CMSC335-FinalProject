@@ -14,6 +14,7 @@ import com.cooke.project3.tasks.CarSpawner;
 import com.cooke.project3.utils.Direction;
 import com.cooke.project3.utils.EntityCollection;
 import com.cooke.project3.tasks.EntityDespawner;
+import com.cooke.project3.tiles.TileManager;
 
 public class Main {
     public static void main(String[] args) {
@@ -23,13 +24,26 @@ public class Main {
 
         EntityCollection entities = new EntityCollection(5);
         EntityDespawner despawner = new EntityDespawner(entities);
-        LivePanel livePanel = new LivePanel(entities);
-        CarSpawner carSpawnerNorth = new CarSpawner(entities, livePanel, Direction.NORTH, livePanel.screenHeight / 2,
-                livePanel.screenWidth / 2, 15);
-        CarSpawner carSpawnerSouth = new CarSpawner(entities, livePanel, Direction.SOUTH, livePanel.screenHeight / 2,
-                livePanel.screenWidth / 2, 25);
 
-        StatusPanel statusPanel = new StatusPanel(livePanel, entities);
+        TileManager tileM = new TileManager();
+        LivePanel livePanel = new LivePanel(entities, tileM);
+
+        CarSpawner carSpawnerNorth = new CarSpawner(entities, Direction.NORTH, Settings.screenHeight / 2,
+                Settings.screenWidth / 2, 15);
+        CarSpawner carSpawnerSouth = new CarSpawner(entities, Direction.SOUTH, Settings.screenHeight / 2,
+                Settings.screenWidth / 2, 25);
+
+        Executor displayThread = Executors.newSingleThreadExecutor();
+        ScheduledExecutorService serviceThread = Executors.newScheduledThreadPool(3);
+
+        serviceThread.scheduleWithFixedDelay(despawner, 10, (long) (Settings.FRAME_TICK_MILLI * 15),
+                TimeUnit.MILLISECONDS);
+        serviceThread.scheduleWithFixedDelay(carSpawnerNorth, 0, 1, TimeUnit.SECONDS);
+        serviceThread.scheduleWithFixedDelay(carSpawnerSouth, 0, 1, TimeUnit.SECONDS);
+
+        Runtime.getRuntime().addShutdownHook(new Thread(serviceThread::shutdown));
+
+        StatusPanel statusPanel = new StatusPanel(livePanel, entities, tileM, serviceThread);
         JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, livePanel, statusPanel);
         window.add(splitPane);
         window.pack();
@@ -37,17 +51,8 @@ public class Main {
         window.setLocationRelativeTo(null);
         window.setVisible(true);
 
-        Executor displayThread = Executors.newSingleThreadExecutor();
-        ScheduledExecutorService serviceThread = Executors.newScheduledThreadPool(3);
-
-        serviceThread.scheduleWithFixedDelay(despawner, 10, (long) (LivePanel.FRAME_TICK_MILLI * 15),
-                TimeUnit.MILLISECONDS);
-        serviceThread.scheduleWithFixedDelay(carSpawnerNorth, 0, 1, TimeUnit.SECONDS);
-        serviceThread.scheduleWithFixedDelay(carSpawnerSouth, 0, 1, TimeUnit.SECONDS);
-
-        Runtime.getRuntime().addShutdownHook(new Thread(serviceThread::shutdown));
         // frame rate control uses delta time accumulation
-        double deltaTime = LivePanel.FRAME_TICK_NANO;
+        double deltaTime = Settings.FRAME_TICK_NANO;
         double intervalAccumulation = 0;
         long lastTime = System.nanoTime();
         long currentTime;
