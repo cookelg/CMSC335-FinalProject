@@ -1,7 +1,6 @@
 package com.cooke.project3.tasks;
 
 import com.cooke.project3.entities.Car;
-import com.cooke.project3.panels.LivePanel;
 import com.cooke.project3.utils.Direction;
 import com.cooke.project3.utils.EntityCollection;
 import com.cooke.project3.utils.SpriteState;

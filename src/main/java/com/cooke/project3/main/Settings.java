@@ -1,8 +1,6 @@
 package com.cooke.project3.main;
 
 import java.awt.Point;
-import java.util.concurrent.locks.Condition;
-import java.util.concurrent.locks.ReentrantLock;
 
 public class Settings {
     // TODO: refactor everywhere else
@@ -25,9 +23,7 @@ public class Settings {
     public static final int screenWidth = tileSize * maxScreenCol; // 1024 pixels
     public static final int screenHeight = tileSize * maxScreenRow; // 768 pixels
 
-    // locks for member variables
-    private ReentrantLock settingsLock = new ReentrantLock();
-    private Condition _needsEmptySpace = settingsLock.newCondition();
+    public static final int SPAWNER_CAP = 15;
 
     public static Point getTileUpperLeftCoord(Point p) {
         return new Point(getTileColFromX(p.x) * tileSize, getTileRowFromY(p.y) * tileSize);

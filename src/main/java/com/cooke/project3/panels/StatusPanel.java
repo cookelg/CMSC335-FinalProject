@@ -5,13 +5,14 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Point;
-import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
 import javax.swing.AbstractButton;
@@ -22,6 +23,7 @@ import javax.swing.JRadioButton;
 import javax.swing.JToggleButton;
 
 import com.cooke.project3.main.Settings;
+import com.cooke.project3.tasks.CarSpawner;
 import com.cooke.project3.tiles.RoadTiles;
 import com.cooke.project3.tiles.TileManager;
 import com.cooke.project3.utils.Direction;
@@ -38,8 +40,8 @@ public class StatusPanel extends JPanel implements MouseListener {
     String selectedTileType = RoadTiles.BARE_ROAD.name();
     ActionListener tileTypeListener = e -> {
         JRadioButton selected = (JRadioButton) e.getSource();
-        selectedTileType = selected.getText();
-        System.out.println("Tile selection changes to " + selectedTileType);
+        this.selectedTileType = selected.getText();
+        System.out.println("Tile selection changes to " + this.selectedTileType);
     };
 
     // EntitySpawner
@@ -47,19 +49,27 @@ public class StatusPanel extends JPanel implements MouseListener {
     private final ButtonGroup spawnGroup = new ButtonGroup();
     JToggleButton tBtnSpawnCar = new JToggleButton("Spawn Cars");
     JToggleButton tBtnSpawnStopLight = new JToggleButton("Spawn Stoplights");
+    JToggleButton tBtPlaceCarSpawner = new JToggleButton("Place Car Spawner");
+    Direction spawnDirection = Direction.NORTH;
     ActionListener directionListener = e -> {
         JRadioButton selected = (JRadioButton) e.getSource();
-        spawnDirection = Direction.valueOf(selected.getText());
-        System.out.println("SpawnDirection changed to " + selectedTileType);
+        this.spawnDirection = Direction.valueOf(selected.getText());
+        System.out.println("SpawnDirection changed to " + this.spawnDirection);
     };
-    Direction spawnDirection = Direction.NORTH;
     private boolean carSpawnMode = false;
     private boolean stoplightSpawnMode = false;
+    private boolean placeCarSpawnMode = false;
+    private ArrayList<ScheduledFuture<?>> carSpawnThreads = new ArrayList<>();
+
+    // Control Buttons
+    private final JPanel bottomPanel = new JPanel(new FlowLayout());
+    JButton killAllCars = new JButton("Kill All Cars");
+    JButton killAllSpawners = new JButton("Kill All Spawners");
+    int carSpawnerCount = 0;
 
     private final EntityCollection entities;
     private final TileManager tileM;
     private final LivePanel lp;
-    private final JPanel bottomPanel = new JPanel(new FlowLayout());
 
     ScheduledExecutorService serviceThread;
 
@@ -81,6 +91,7 @@ public class StatusPanel extends JPanel implements MouseListener {
 
         loadTileDropper();
         loadEntitySpawner();
+        loadControls();
     }
 
     private void loadTileDropper() {
@@ -93,6 +104,8 @@ public class StatusPanel extends JPanel implements MouseListener {
                     tBtnSpawnStopLight.doClick();
                 if (tBtnSpawnCar.isSelected())
                     tBtnSpawnCar.doClick();
+                if (tBtPlaceCarSpawner.isSelected())
+                    tBtPlaceCarSpawner.doClick();
                 tileMode = true;
             } else {
                 tBtnTiles.setText("Drop Tile Mode");
@@ -122,6 +135,8 @@ public class StatusPanel extends JPanel implements MouseListener {
                     tBtnSpawnStopLight.doClick();
                 if (tBtnTiles.isSelected())
                     tBtnTiles.doClick();
+                if (tBtPlaceCarSpawner.isSelected())
+                    tBtPlaceCarSpawner.doClick();
                 carSpawnMode = true;
             } else {
                 tBtnSpawnCar.setText("Spawn Cars");
@@ -137,10 +152,29 @@ public class StatusPanel extends JPanel implements MouseListener {
                     tBtnSpawnCar.doClick();
                 if (tBtnTiles.isSelected())
                     tBtnTiles.doClick();
+                if (tBtPlaceCarSpawner.isSelected())
+                    tBtPlaceCarSpawner.doClick();
                 stoplightSpawnMode = true;
             } else {
                 tBtnSpawnStopLight.setText("Spawn Stoplights");
                 stoplightSpawnMode = false;
+            }
+        });
+
+        this.midPanel.add(tBtPlaceCarSpawner);
+        tBtPlaceCarSpawner.addItemListener(e -> {
+            if (e.getStateChange() == ItemEvent.SELECTED) {
+                tBtPlaceCarSpawner.setText("Deactivate Car Spawn Placement");
+                if (tBtnSpawnCar.isSelected())
+                    tBtnSpawnCar.doClick();
+                if (tBtnTiles.isSelected())
+                    tBtnTiles.doClick();
+                if (tBtnSpawnStopLight.isSelected())
+                    tBtnSpawnStopLight.doClick();
+                placeCarSpawnMode = true;
+            } else {
+                tBtPlaceCarSpawner.setText("Place Car Spawner");
+                placeCarSpawnMode = false;
             }
         });
 
@@ -158,26 +192,51 @@ public class StatusPanel extends JPanel implements MouseListener {
         }
     }
 
+    public void loadControls() {
+        this.bottomPanel.add(killAllCars);
+        killAllCars.addActionListener(e -> {
+            serviceThread.schedule(() -> {
+                entities.killAll();
+            }, 0, TimeUnit.SECONDS);
+            entities.killAll();
+        });
+
+        this.bottomPanel.add(killAllSpawners);
+        killAllSpawners.addActionListener(e -> {
+            for (ScheduledFuture<?> sf : carSpawnThreads)
+                sf.cancel(true);
+            carSpawnThreads.clear();
+            carSpawnerCount = 0;
+        });
+    }
+
     @Override
     public void mouseClicked(MouseEvent e) {
         this.clickedCoords = new Point(e.getX(), e.getY());
+        Point p = Settings.getTileUpperLeftCoord(clickedCoords);
         System.out.println("Extracted Coordinates " + clickedCoords);
         if (this.tileMode) {
-            Point tileP = Settings.getTileUpperLeftCoord(clickedCoords);
             serviceThread.schedule(() -> {
-                tileM.addTile(tileP, RoadTiles.valueOf(selectedTileType));
+                tileM.addTile(p, RoadTiles.valueOf(selectedTileType));
             }, 0, TimeUnit.SECONDS);
         }
         if (this.carSpawnMode) {
-            Point carP = Settings.getTileUpperLeftCoord(clickedCoords);
             serviceThread.schedule(() -> {
-                entities.spawn(carP.x, carP.y, spawnDirection, 2);
-                ;
+                entities.spawnCar(p.x, p.y, spawnDirection, 2);
             }, 0, TimeUnit.SECONDS);
         }
         if (this.stoplightSpawnMode) {
-            Point slP = Settings.getTileUpperLeftCoord(clickedCoords);
-            System.out.println("Stoplight Spawned at " + slP);
+            serviceThread.schedule(() -> {
+                entities.spawnStoplight(p.x, p.y, spawnDirection);
+            }, 0, TimeUnit.SECONDS);
+        }
+        if (this.placeCarSpawnMode) {
+            if (carSpawnerCount < Settings.SPAWNER_CAP) {
+                CarSpawner cs = new CarSpawner(entities, spawnDirection, p.x, p.y);
+                ScheduledFuture<?> sf = serviceThread.scheduleWithFixedDelay(cs, 0, 2, TimeUnit.SECONDS);
+                carSpawnThreads.add(sf);
+                carSpawnerCount++;
+            }
         }
     }
 

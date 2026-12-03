@@ -7,7 +7,7 @@ import java.util.concurrent.locks.ReentrantLock;
 
 import com.cooke.project3.entities.Car;
 import com.cooke.project3.entities.Entity;
-import com.cooke.project3.panels.LivePanel;
+import com.cooke.project3.entities.Stoplight;
 
 public class EntityCollection {
     private ReentrantLock entitiesLock = new ReentrantLock();
@@ -71,12 +71,23 @@ public class EntityCollection {
         }
     }
 
-    public void spawn(int x, int y, Direction direction, int velocity) {
+    public void spawnCar(int x, int y, Direction direction, int velocity) {
         try {
             entitiesLock.lock();
             Car car = new Car(x, y, direction);
             car.setVelocity(velocity);
             entities.add(car);
+            this.entityCount++;
+        } finally {
+            entitiesLock.unlock();
+        }
+    }
+
+    public void spawnStoplight(int x, int y, Direction direction) {
+        try {
+            entitiesLock.lock();
+            Stoplight sl = new Stoplight(x, y, direction);
+            entities.add(sl);
             this.entityCount++;
         } finally {
             entitiesLock.unlock();

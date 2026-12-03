@@ -10,7 +10,6 @@ import javax.swing.JPanel;
 import com.cooke.project3.main.Settings;
 import com.cooke.project3.tiles.TileManager;
 import com.cooke.project3.utils.EntityCollection;
-import com.cooke.project3.utils.MouseLocationTracker;
 
 public class LivePanel extends JPanel implements Runnable {
     // used to control the time in the game loop
