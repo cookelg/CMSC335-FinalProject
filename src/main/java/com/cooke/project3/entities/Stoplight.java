@@ -1,5 +1,6 @@
 package com.cooke.project3.entities;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.image.BufferedImage;
@@ -41,15 +42,20 @@ public class Stoplight extends Entity {
     Point leftLightP;
     Point leftlightBoundaryP;
 
+    BufferedImage[] images = new BufferedImage[4];
+
     public Stoplight(int x, int y, Direction direction) {
         this.x = x;
         this.y = y;
         this.centerGridP = Settings.getTileUpperLeftCoord(new Point(x, y));
         this.direction = direction;
-        this.setState(SpriteState.REDLIGHT);
-        redBeforeOff = true;
-        greenBeforeOff = false;
-        yellowBeforeOff = false;
+        this.setState(SpriteState.ALL_RED);
+        this.verticalTrafficGreen = false;
+        this.verticalTrafficYellow = false;
+        this.verticalTrafficRed = false;
+        this.horizontalTrafficGreen = false;
+        this.horizontalTrafficYellow = false;
+        this.horizontalTrafficRed = true;
         loadImages();
         loadIntersectionPoints();
     }
@@ -57,18 +63,18 @@ public class Stoplight extends Entity {
     public void loadImages() {
         try {
             BufferedImage[] nb = {
-                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_off_N.png")),
-                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_redLight_N.png")),
-                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_yellowLight_N.png")),
-                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_greenLight_N.png"))
-            };
-            super.loadImages(Direction.NORTH, nb);
-
-            BufferedImage[] sb = {
                     ImageIO.read(getClass().getResourceAsStream("/sprites/sl_off_S.png")),
                     ImageIO.read(getClass().getResourceAsStream("/sprites/sl_redLight_S.png")),
                     ImageIO.read(getClass().getResourceAsStream("/sprites/sl_yellowLight_S.png")),
                     ImageIO.read(getClass().getResourceAsStream("/sprites/sl_greenLight_S.png"))
+            };
+            super.loadImages(Direction.NORTH, nb);
+
+            BufferedImage[] sb = {
+                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_off_N.png")),
+                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_redLight_N.png")),
+                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_yellowLight_N.png")),
+                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_greenLight_N.png"))
             };
             super.loadImages(Direction.SOUTH, sb);
 
@@ -94,37 +100,85 @@ public class Stoplight extends Entity {
     }
 
     // TODO: LEFT OFF HERE, DONT COMPILE TILL DONE
-    public BufferedImage getImage(Direction d) {
-        try {
-            switch (this.getState()) {
-                case REDLIGHT:
-                    return super.getImage(d, 1);
-                case YELLOWLIGHT:
-                    return super.getImage(d, 2);
-                case GREENLIGHT:
-                    return super.getImage(d, 3);
-                case OFF:
-                    return super.getImage(d, 0);
-                default:
-                    return super.fileNotFound;
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            return fileNotFound;
+    public void updateImageArray() {
+        switch (this.getState()) {
+            case ALL_RED:
+                this.images[0] = super.getImage(Direction.NORTH, 1); // bottom
+                this.images[1] = super.getImage(Direction.WEST, 1); // right
+                this.images[2] = super.getImage(Direction.SOUTH, 1); // top
+                this.images[3] = super.getImage(Direction.EAST, 1); // left
+                break;
+            case V_TRAFFIC_GREEN:
+                this.images[0] = super.getImage(Direction.NORTH, 3); // bottom
+                this.images[1] = super.getImage(Direction.WEST, 1); // right
+                this.images[2] = super.getImage(Direction.SOUTH, 3); // top
+                this.images[3] = super.getImage(Direction.EAST, 1); // left
+                break;
+            case V_TRAFFIC_YELLOW:
+                this.images[0] = super.getImage(Direction.NORTH, 2); // bottom
+                this.images[1] = super.getImage(Direction.WEST, 1); // right
+                this.images[2] = super.getImage(Direction.SOUTH, 2); // top
+                this.images[3] = super.getImage(Direction.EAST, 1); // left
+                break;
+            case V_TRAFFIC_OFF:
+                this.images[0] = super.getImage(Direction.NORTH, 0); // bottom
+                this.images[1] = super.getImage(Direction.WEST, 1); // right
+                this.images[2] = super.getImage(Direction.SOUTH, 0); // top
+                this.images[3] = super.getImage(Direction.EAST, 1); // left
+                break;
+            case H_TRAFFIC_GREEN:
+                this.images[0] = super.getImage(Direction.NORTH, 1); // bottom
+                this.images[1] = super.getImage(Direction.WEST, 3); // right
+                this.images[2] = super.getImage(Direction.SOUTH, 1); // top
+                this.images[3] = super.getImage(Direction.EAST, 3); // left
+                break;
+            case H_TRAFFIC_YELLOW:
+                this.images[0] = super.getImage(Direction.NORTH, 1); // bottom
+                this.images[1] = super.getImage(Direction.WEST, 2); // right
+                this.images[2] = super.getImage(Direction.SOUTH, 1); // top
+                this.images[3] = super.getImage(Direction.EAST, 2); // left
+                break;
+            case H_TRAFFIC_OFF:
+                this.images[0] = super.getImage(Direction.NORTH, 1); // bottom
+                this.images[1] = super.getImage(Direction.WEST, 0); // right
+                this.images[2] = super.getImage(Direction.SOUTH, 1); // top
+                this.images[3] = super.getImage(Direction.EAST, 0); // left
+                break;
+            default:
+                this.images[0] = super.getImage(Direction.NORTH, 1); // bottom
+                this.images[1] = super.getImage(Direction.WEST, 1); // right
+                this.images[2] = super.getImage(Direction.SOUTH, 1); // top
+                this.images[3] = super.getImage(Direction.EAST, 1); // left
+                this.setState(SpriteState.ALL_RED);
+                break;
         }
+        /*
+         * individual light states by index:
+         * 0 = Off
+         * 1 = Red
+         * 2 = Yellow
+         * 3 = Green
+         *
+         * Orientation in the returned array:
+         * 0 = Northbound traffic light (bottom)
+         * 1 = Westbound traffic light (right)
+         * 2 = Southbound traffic light (top)
+         * 3 = Eastbound traffic light (left)
+         */
     }
 
     public void loadIntersectionPoints() {
         int centerX = centerGridP.x;
         int centerY = centerGridP.y;
-        bottomLightP = new Point(centerX, centerY + 1);
-        bottomlightBoundaryP = new Point(centerX + 1, centerY + 2);
-        rightLightP = new Point(centerX + 1, centerY);
-        rightlightBoundaryP = new Point(centerX + 2, centerY - 1);
-        topLightP = new Point(centerX, centerY - 1);
-        toplightBoundaryP = new Point(centerX - 1, centerY - 2);
-        leftLightP = new Point(centerX - 1, centerY);
-        leftlightBoundaryP = new Point(centerX - 2, centerY + 1);
+        int ts = Settings.tileSize;
+        bottomLightP = new Point(centerX, centerY + ts);
+        bottomlightBoundaryP = new Point(centerX + Settings.tileSize, centerY + 2 * ts);
+        rightLightP = new Point(centerX + ts, centerY);
+        rightlightBoundaryP = new Point(centerX + 2 * ts, centerY - ts);
+        topLightP = new Point(centerX, centerY - ts);
+        toplightBoundaryP = new Point(centerX - ts, centerY - 2 * ts);
+        leftLightP = new Point(centerX - ts, centerY);
+        leftlightBoundaryP = new Point(centerX - 2 * ts, centerY + ts);
     }
 
     @Override
@@ -200,35 +254,44 @@ public class Stoplight extends Entity {
                     currentStateTime = 0;
                 }
                 break;
-            case OFF:
+            case V_TRAFFIC_OFF:
                 if (this.currentStateTime >= this.offTimer) {
-                    if (horizontalTrafficGreen) {
-                        this.setState(SpriteState.H_TRAFFIC_GREEN);
-                        currentStateTime = 0;
-                    } else if (verticalTrafficGreen) {
+                    if (verticalTrafficGreen) {
                         this.setState(SpriteState.V_TRAFFIC_GREEN);
-                        currentStateTime = 0;
-                    } else if (horizontalTrafficYellow) {
-                        this.setState(SpriteState.H_TRAFFIC_YELLOW);
-                        currentStateTime = 0;
                     } else if (verticalTrafficYellow) {
                         this.setState(SpriteState.V_TRAFFIC_YELLOW);
-                        currentStateTime = 0;
-                    } else if (verticalTrafficRed || horizontalTrafficRed) {
+                    } else if (verticalTrafficRed) {
                         this.setState(SpriteState.ALL_RED);
-                        currentStateTime = 0;
                     } else {
                         this.setState(SpriteState.ALL_RED);
-
                         verticalTrafficGreen = false;
                         verticalTrafficYellow = false;
                         verticalTrafficRed = false;
                         horizontalTrafficGreen = false;
                         horizontalTrafficYellow = false;
                         horizontalTrafficRed = true;
-
-                        currentStateTime = 0;
                     }
+                    currentStateTime = 0;
+                }
+                break;
+            case H_TRAFFIC_OFF:
+                if (this.currentStateTime >= this.offTimer) {
+                    if (horizontalTrafficGreen) {
+                        this.setState(SpriteState.H_TRAFFIC_GREEN);
+                    } else if (horizontalTrafficYellow) {
+                        this.setState(SpriteState.H_TRAFFIC_YELLOW);
+                    } else if (horizontalTrafficRed) {
+                        this.setState(SpriteState.ALL_RED);
+                    } else {
+                        this.setState(SpriteState.ALL_RED);
+                        verticalTrafficGreen = false;
+                        verticalTrafficYellow = false;
+                        verticalTrafficRed = false;
+                        horizontalTrafficGreen = false;
+                        horizontalTrafficYellow = false;
+                        horizontalTrafficRed = true;
+                    }
+                    currentStateTime = 0;
                 }
                 break;
             default:
@@ -247,11 +310,17 @@ public class Stoplight extends Entity {
     @Override
     public void draw(Graphics2D g2) {
 
-        BufferedImage image = null;
+        updateImageArray();
 
-        image = getImage(this.direction);
-
-        g2.drawImage(image, this.x, this.y, Settings.tileSize, Settings.tileSize, null);
+        g2.drawImage(images[0], bottomLightP.x, bottomLightP.y, Settings.tileSize, Settings.tileSize, null);
+        g2.drawImage(images[1], rightLightP.x, rightLightP.y, Settings.tileSize, Settings.tileSize, null);
+        g2.drawImage(images[2], topLightP.x, topLightP.y, Settings.tileSize, Settings.tileSize, null);
+        g2.drawImage(images[3], leftLightP.x, leftLightP.y, Settings.tileSize, Settings.tileSize, null);
+        g2.setColor(Color.RED);
+        g2.drawRect(bottomlightBoundaryP.x, bottomlightBoundaryP.y, Settings.tileSize, Settings.tileSize);
+        g2.drawRect(rightlightBoundaryP.x, rightlightBoundaryP.y, Settings.tileSize, Settings.tileSize);
+        g2.drawRect(toplightBoundaryP.x, toplightBoundaryP.y, Settings.tileSize, Settings.tileSize);
+        g2.drawRect(leftlightBoundaryP.x, leftlightBoundaryP.y, Settings.tileSize, Settings.tileSize);
 
     }
 
