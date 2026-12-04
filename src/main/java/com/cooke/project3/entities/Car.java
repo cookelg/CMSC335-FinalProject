@@ -26,12 +26,8 @@ public class Car extends Entity {
         this.direction = direction;
         this.velocity = 2;
         this.state = SpriteState.MOVING;
-        this.frontSensorV = new Rectangle(x + Settings.tileSize / 2, y - 3, 2, 2); // starting traveling north
-        this.carBodyV = new Rectangle(x + Settings.tileSize / 4, y, (int) (Settings.tileSize * 0.6), Settings.tileSize);
-        this.frontSensorH = new Rectangle(x - 3, y - Settings.tileSize / 2, 2, 2); // configured for east
-        this.carBodyH = new Rectangle(x, y - Settings.tileSize / 4, Settings.tileSize, (int) (Settings.tileSize * 0.6));
-        this.boundingBoxes = new Rectangle[2];
         loadImages();
+        loadBoundingBoxes();
     }
 
     public void loadImages() {
@@ -60,6 +56,73 @@ public class Car extends Entity {
             e.printStackTrace();
         }
 
+    }
+
+    // TODO: left off here, still matches Lights
+    public void loadBoundingBoxes() {
+        int centerX = this.x;
+        int centerY = this.y;
+        int ts = Settings.tileSize;
+
+        switch (this.getDirection()) {
+            case NORTH:
+            case SOUTH:
+            case EAST:
+            case WEST:
+        }
+        this.frontSensorV = new Rectangle(x + Settings.tileSize / 2, y - 3, 2, 2); // starting traveling north
+        this.carBodyV = new Rectangle(x + Settings.tileSize / 4, y, (int) (Settings.tileSize * 0.6), Settings.tileSize);
+        this.frontSensorH = new Rectangle(x - 3, y - Settings.tileSize / 2, 2, 2); // configured for east
+        this.carBodyH = new Rectangle(x, y - Settings.tileSize / 4, Settings.tileSize, (int) (Settings.tileSize * 0.6));
+
+        Point bottomLightBoundaryP = new Point(centerX + Settings.tileSize, centerY + 2 * ts);
+        Rectangle boundingBoxB = new Rectangle(bottomLightBoundaryP, new Dimension(ts, ts));
+
+        Point rightLightBoundaryP = new Point(centerX + 2 * ts, centerY - ts);
+        Rectangle boundingBoxR = new Rectangle(rightLightBoundaryP, new Dimension(ts, ts));
+
+        Point topLightBoundaryP = new Point(centerX - ts, centerY - 2 * ts);
+        Rectangle boundingBoxT = new Rectangle(topLightBoundaryP, new Dimension(ts, ts));
+
+        Point leftLightBoundaryP = new Point(centerX - 2 * ts, centerY + ts);
+        Rectangle boundingBoxL = new Rectangle(leftLightBoundaryP, new Dimension(ts, ts));
+        this.boundingBoxes.put(Direction.NORTH, boundingBoxB);
+        this.boundingBoxes.put(Direction.WEST, boundingBoxR);
+        this.boundingBoxes.put(Direction.SOUTH, boundingBoxT);
+        this.boundingBoxes.put(Direction.EAST, boundingBoxL);
+    }
+
+    public boolean checkCarCollision(Direction d, Rectangle carSensor) {
+        Rectangle stoplightCollisionBox = this.getBoundingBox(d);
+        boolean collision = carSensor.intersects(stoplightCollisionBox);
+        if (collision) {
+            SpriteState currentLightState = this.getState();
+            boolean allRed = currentLightState == SpriteState.ALL_RED;
+
+            if (allRed)
+                return true;
+
+            boolean vIsGreen = currentLightState == SpriteState.V_TRAFFIC_GREEN;
+            boolean vIsYellow = currentLightState == SpriteState.V_TRAFFIC_YELLOW;
+            boolean hIsGreen = currentLightState == SpriteState.H_TRAFFIC_GREEN;
+            boolean hIsYellow = currentLightState == SpriteState.H_TRAFFIC_YELLOW;
+
+            switch (d) {
+                case NORTH:
+                case SOUTH:
+                    if (vIsGreen || vIsYellow)
+                        return false;
+                    if (hIsGreen || hIsYellow)
+                        return true;
+                case EAST:
+                case WEST:
+                    if (hIsGreen || hIsYellow)
+                        return false;
+                    if (vIsGreen || vIsYellow)
+                        return true;
+            }
+        }
+        return false;
     }
 
     public BufferedImage getImage(Direction d) {

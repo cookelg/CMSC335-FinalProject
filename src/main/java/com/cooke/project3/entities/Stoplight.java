@@ -15,12 +15,15 @@ import com.cooke.project3.utils.Direction;
 import com.cooke.project3.utils.SpriteState;
 
 public class Stoplight extends Entity {
-    long secToMilli = 1000;
-    long currentStateTime = 0;
-    long greenTimer = 10 * secToMilli;
-    long yellowTimer = 2 * secToMilli;
-    long offTimer = secToMilli / 4;
+    final long secToMilli = 1000;
+    final long greenTimer = 10 * secToMilli;
+    int yellowScale = 2;
+    long yellowTimer = yellowScale * secToMilli;
+    long offTimer = secToMilli / 6;
     long bothRedPause = yellowTimer;
+
+    long currentStateTime = 0;
+
     boolean verticalTrafficGreen;
     boolean horizontalTrafficGreen;
     boolean verticalTrafficYellow;
@@ -30,24 +33,15 @@ public class Stoplight extends Entity {
 
     Point centerGridP;
     Point bottomLightP;
-    Point bottomLightBoundaryP;
     Point rightLightP;
-    Point rightLightBoundaryP;
     Point topLightP;
-    Point topLightBoundaryP;
     Point leftLightP;
-    Point leftLightBoundaryP;
-    Rectangle boundingBoxB;
-    Rectangle boundingBoxR;
-    Rectangle boundingBoxT;
-    Rectangle boundingBoxL;
 
     BufferedImage[] images = new BufferedImage[4];
 
     public Stoplight(int x, int y, Direction direction) {
         this.x = x;
         this.y = y;
-        this.centerGridP = Settings.getTileUpperLeftCoord(new Point(x, y));
         this.direction = direction;
         this.setState(SpriteState.ALL_RED);
         this.verticalTrafficGreen = false;
@@ -57,7 +51,8 @@ public class Stoplight extends Entity {
         this.horizontalTrafficYellow = false;
         this.horizontalTrafficRed = true;
         loadImages();
-        loadIntersectionPoints();
+        loadLights();
+        loadBoundingBoxes();
     }
 
     public void loadImages() {
@@ -99,10 +94,93 @@ public class Stoplight extends Entity {
         }
     }
 
-    public boolean checkCollision(Rectangle rec) {
-        for (Rectangle myRec : this.boundingBoxes) {
-            if (myRec.intersects(rec))
+    public void loadLights() {
+        this.centerGridP = Settings.getTileUpperLeftCoord(new Point(x, y));
+
+        int centerX = centerGridP.x;
+        int centerY = centerGridP.y;
+        int ts = Settings.tileSize;
+
+        this.bottomLightP = new Point(centerX, centerY + ts);
+        this.rightLightP = new Point(centerX + ts, centerY);
+        this.topLightP = new Point(centerX, centerY - ts);
+        this.leftLightP = new Point(centerX - ts, centerY);
+    }
+
+    public void loadBoundingBoxes() {
+        int centerX = centerGridP.x;
+        int centerY = centerGridP.y;
+        int ts = Settings.tileSize;
+
+        Point bottomLightBoundaryP = new Point(centerX + Settings.tileSize, centerY + 2 * ts);
+        Rectangle boundingBoxB = new Rectangle(bottomLightBoundaryP, new Dimension(ts, ts));
+
+        Point rightLightBoundaryP = new Point(centerX + 2 * ts, centerY - ts);
+        Rectangle boundingBoxR = new Rectangle(rightLightBoundaryP, new Dimension(ts, ts));
+
+        Point topLightBoundaryP = new Point(centerX - ts, centerY - 2 * ts);
+        Rectangle boundingBoxT = new Rectangle(topLightBoundaryP, new Dimension(ts, ts));
+
+        Point leftLightBoundaryP = new Point(centerX - 2 * ts, centerY + ts);
+        Rectangle boundingBoxL = new Rectangle(leftLightBoundaryP, new Dimension(ts, ts));
+        this.boundingBoxes.put(Direction.NORTH, boundingBoxB);
+        this.boundingBoxes.put(Direction.WEST, boundingBoxR);
+        this.boundingBoxes.put(Direction.SOUTH, boundingBoxT);
+        this.boundingBoxes.put(Direction.EAST, boundingBoxL);
+    }
+
+    public void setYellowScale(int scale) {
+        int oldScale = this.yellowScale;
+        if (scale == 0) {
+            if (oldScale < 0) {
+                this.yellowScale = -1;
+            }
+            this.yellowScale = 1;
+        } else if (scale > 10)
+            this.yellowScale = 10;
+        else if (scale < -10)
+            this.yellowScale = -10;
+        else
+            this.yellowScale = scale;
+        if (this.yellowScale < 0)
+            this.yellowTimer = this.secToMilli / -this.yellowScale;
+        else
+            this.yellowTimer = this.secToMilli * this.yellowScale;
+        if (this.yellowTimer <= 1)
+            this.yellowTimer = 2;
+        if (this.yellowTimer > this.secToMilli * 15)
+            this.yellowTimer = this.secToMilli * 15;
+    }
+
+    public boolean checkCarCollision(Direction d, Rectangle carSensor) {
+        Rectangle stoplightCollisionBox = this.getBoundingBox(d);
+        boolean collision = carSensor.intersects(stoplightCollisionBox);
+        if (collision) {
+            SpriteState currentLightState = this.getState();
+            boolean allRed = currentLightState == SpriteState.ALL_RED;
+
+            if (allRed)
                 return true;
+
+            boolean vIsGreen = currentLightState == SpriteState.V_TRAFFIC_GREEN;
+            boolean vIsYellow = currentLightState == SpriteState.V_TRAFFIC_YELLOW;
+            boolean hIsGreen = currentLightState == SpriteState.H_TRAFFIC_GREEN;
+            boolean hIsYellow = currentLightState == SpriteState.H_TRAFFIC_YELLOW;
+
+            switch (d) {
+                case NORTH:
+                case SOUTH:
+                    if (vIsGreen || vIsYellow)
+                        return false;
+                    if (hIsGreen || hIsYellow)
+                        return true;
+                case EAST:
+                case WEST:
+                    if (hIsGreen || hIsYellow)
+                        return false;
+                    if (vIsGreen || vIsYellow)
+                        return true;
+            }
         }
         return false;
     }
@@ -167,37 +245,11 @@ public class Stoplight extends Entity {
          * 3 = Green
          *
          * Orientation in the returned array:
-         * 0 = Northbound traffic light (bottom)
-         * 1 = Westbound traffic light (right)
-         * 2 = Southbound traffic light (top)
-         * 3 = Eastbound traffic light (left)
+         * NORTH = Northbound traffic light (bottom)
+         * WEST = Westbound traffic light (right)
+         * SOUTH = Southbound traffic light (top)
+         * EAST = Eastbound traffic light (left)
          */
-    }
-
-    public void loadIntersectionPoints() {
-        int centerX = centerGridP.x;
-        int centerY = centerGridP.y;
-        int ts = Settings.tileSize;
-        bottomLightP = new Point(centerX, centerY + ts);
-        bottomLightBoundaryP = new Point(centerX + Settings.tileSize, centerY + 2 * ts);
-        boundingBoxB = new Rectangle(bottomLightBoundaryP, new Dimension(ts, ts));
-
-        rightLightP = new Point(centerX + ts, centerY);
-        rightLightBoundaryP = new Point(centerX + 2 * ts, centerY - ts);
-        boundingBoxR = new Rectangle(rightLightBoundaryP, new Dimension(ts, ts));
-
-        topLightP = new Point(centerX, centerY - ts);
-        topLightBoundaryP = new Point(centerX - ts, centerY - 2 * ts);
-        boundingBoxT = new Rectangle(topLightBoundaryP, new Dimension(ts, ts));
-
-        leftLightP = new Point(centerX - ts, centerY);
-        leftLightBoundaryP = new Point(centerX - 2 * ts, centerY + ts);
-        boundingBoxL = new Rectangle(leftLightBoundaryP, new Dimension(ts, ts));
-        this.boundingBoxes = new Rectangle[4];
-        this.boundingBoxes[0] = boundingBoxB;
-        this.boundingBoxes[1] = boundingBoxR;
-        this.boundingBoxes[2] = boundingBoxT;
-        this.boundingBoxes[3] = boundingBoxL;
     }
 
     @Override

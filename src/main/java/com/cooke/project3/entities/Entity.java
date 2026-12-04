@@ -15,6 +15,7 @@ import com.cooke.project3.utils.SpriteState;
 
 public abstract class Entity {
     private final Map<Direction, BufferedImage[]> images = new EnumMap<>(Direction.class);
+    protected final Map<Direction, Rectangle> boundingBoxes = new EnumMap<>(Direction.class);
     protected final EntityTimer timer;
     BufferedImage fileNotFound;
 
@@ -23,7 +24,6 @@ public abstract class Entity {
     // TODO: refactor to private, get using getters/setters
     public Direction direction; // enum
     public SpriteState state;
-    public Rectangle[] boundingBoxes;
 
     public Entity() {
         try {
@@ -44,6 +44,14 @@ public abstract class Entity {
             throw new IllegalArgumentException("Index out of range");
         return arr[i];
 
+    }
+
+    public Rectangle getBoundingBox(Direction d) {
+        return boundingBoxes.get(d);
+    }
+
+    public void setBoundingBox(Direction d, Rectangle rect) {
+        this.boundingBoxes.put(d, rect);
     }
 
     public Direction getDirection() {
