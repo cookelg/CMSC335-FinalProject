@@ -1,7 +1,9 @@
 package com.cooke.project3.entities;
 
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -15,10 +17,6 @@ import com.cooke.project3.utils.SpriteState;
 
 public class Car extends Entity {
     private int velocity;
-    private Rectangle frontSensorV;
-    private Rectangle carBodyV;
-    private Rectangle frontSensorH;
-    private Rectangle carBodyH;
 
     public Car(int x, int y, Direction direction) {
         this.x = x;
@@ -60,16 +58,51 @@ public class Car extends Entity {
 
     // TODO: left off here, still matches Lights
     public void loadBoundingBoxes() {
-        int centerX = this.x;
-        int centerY = this.y;
+        int spriteX = this.x;
+        int spriteY = this.y;
         int ts = Settings.tileSize;
+        int boxSize = ts / 4;
+
+        Point bbNorthP;
+        Point bbEastP;
+        Point bbWestP;
+        Point bbSouthP;
+
+        Rectangle bbNorth;
+        Rectangle bbEast;
+        Rectangle bbWest;
+        Rectangle bbSouth;
+
+        Dimension rectDim = new Dimension(boxSize, boxSize);
 
         switch (this.getDirection()) {
             case NORTH:
+                bbNorthP = new Point(spriteX + boxSize - (boxSize / 2), spriteY - boxSize);
+                bbEastP = new Point(spriteX + boxSize - (boxSize / 2), spriteY);
+                bbWestP = new Point(spriteX + boxSize - (boxSize / 2), spriteY + boxSize * 2);
+                bbSouthP = new Point(spriteX + boxSize - (boxSize / 2), spriteY + boxSize * 3);
+                break;
             case SOUTH:
+                bbNorthP = new Point(spriteX + boxSize - (boxSize / 2), spriteY);
+                bbEastP = new Point(spriteX + boxSize - (boxSize / 2), spriteY + boxSize);
+                bbWestP = new Point(spriteX + boxSize - (boxSize / 2), spriteY + boxSize * 3);
+                bbSouthP = new Point(spriteX + boxSize - (boxSize / 2), spriteY + boxSize * 4);
+                break;
             case EAST:
+                bbNorthP = new Point(spriteX + boxSize * 3, spriteY - boxSize - (boxSize / 2));
+                bbEastP = new Point(spriteX + boxSize * 4, spriteY - boxSize - (boxSize / 2));
+                bbWestP = new Point(spriteX + boxSize, spriteY - boxSize - (boxSize / 2));
+                bbSouthP = new Point(spriteX, spriteY - boxSize - (boxSize / 2));
+                break;
             case WEST:
+                bbNorthP = new Point(spriteX + boxSize * 2, spriteY - boxSize - (boxSize / 2));
+                bbEastP = new Point(spriteX + boxSize * 3, spriteY - boxSize - (boxSize / 2));
+                bbWestP = new Point(spriteX, spriteY - boxSize - (boxSize / 2));
+                bbSouthP = new Point(spriteX - boxSize, spriteY - boxSize - (boxSize / 2));
+                break;
         }
+
+        this.setBoundingBox(Direction.NORTH, );
         this.frontSensorV = new Rectangle(x + Settings.tileSize / 2, y - 3, 2, 2); // starting traveling north
         this.carBodyV = new Rectangle(x + Settings.tileSize / 4, y, (int) (Settings.tileSize * 0.6), Settings.tileSize);
         this.frontSensorH = new Rectangle(x - 3, y - Settings.tileSize / 2, 2, 2); // configured for east
