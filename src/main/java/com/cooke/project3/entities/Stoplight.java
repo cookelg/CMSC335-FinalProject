@@ -164,21 +164,23 @@ public class Stoplight extends Entity {
 
             boolean vIsGreen = currentLightState == SpriteState.V_TRAFFIC_GREEN;
             boolean vIsYellow = currentLightState == SpriteState.V_TRAFFIC_YELLOW;
+            boolean vIsOff = currentLightState == SpriteState.V_TRAFFIC_OFF;
             boolean hIsGreen = currentLightState == SpriteState.H_TRAFFIC_GREEN;
             boolean hIsYellow = currentLightState == SpriteState.H_TRAFFIC_YELLOW;
+            boolean hIsOff = currentLightState == SpriteState.H_TRAFFIC_OFF;
 
             switch (d) {
                 case NORTH:
                 case SOUTH:
-                    if (vIsGreen || vIsYellow)
+                    if (vIsGreen || vIsYellow || vIsOff)
                         return false;
-                    if (hIsGreen || hIsYellow)
+                    if (hIsGreen || hIsYellow || hIsOff)
                         return true;
                 case EAST:
                 case WEST:
-                    if (hIsGreen || hIsYellow)
+                    if (hIsGreen || hIsYellow || hIsOff)
                         return false;
-                    if (vIsGreen || vIsYellow)
+                    if (vIsGreen || vIsYellow || vIsOff)
                         return true;
             }
         }
@@ -388,10 +390,13 @@ public class Stoplight extends Entity {
         g2.drawImage(images[2], topLightP.x, topLightP.y, Settings.tileSize, Settings.tileSize, null);
         g2.drawImage(images[3], leftLightP.x, leftLightP.y, Settings.tileSize, Settings.tileSize, null);
         g2.setColor(Color.RED);
-        g2.draw(boundingBoxB);
-        g2.draw(boundingBoxR);
-        g2.draw(boundingBoxT);
-        g2.draw(boundingBoxL);
+        g2.draw(getBoundingBox(Direction.NORTH));
+        g2.setColor(Color.BLUE);
+        g2.draw(getBoundingBox(Direction.EAST));
+        g2.setColor(Color.GREEN);
+        g2.draw(getBoundingBox(Direction.WEST));
+        g2.setColor(Color.YELLOW);
+        g2.draw(getBoundingBox(Direction.SOUTH));
 
     }
 
