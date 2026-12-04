@@ -65,6 +65,7 @@ public class StatusPanel extends JPanel implements MouseListener {
     private final JPanel bottomPanel = new JPanel(new FlowLayout());
     JButton killAllCars = new JButton("Kill All Cars");
     JButton killAllSpawners = new JButton("Kill All Spawners");
+    JButton killAllStopLights = new JButton("Kill All StopLights");
     int carSpawnerCount = 0;
 
     private final EntityCollection entities;
@@ -196,9 +197,8 @@ public class StatusPanel extends JPanel implements MouseListener {
         this.bottomPanel.add(killAllCars);
         killAllCars.addActionListener(e -> {
             serviceThread.schedule(() -> {
-                entities.killAll();
+                entities.killAllCars();
             }, 0, TimeUnit.SECONDS);
-            entities.killAll();
         });
 
         this.bottomPanel.add(killAllSpawners);
@@ -207,6 +207,13 @@ public class StatusPanel extends JPanel implements MouseListener {
                 sf.cancel(true);
             carSpawnThreads.clear();
             carSpawnerCount = 0;
+        });
+
+        this.bottomPanel.add(killAllStopLights);
+        killAllStopLights.addActionListener(e -> {
+            serviceThread.schedule(() -> {
+                entities.killAllLights();
+            }, 0, TimeUnit.SECONDS);
         });
     }
 

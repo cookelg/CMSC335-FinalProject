@@ -1,8 +1,10 @@
 package com.cooke.project3.entities;
 
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 
@@ -26,21 +28,19 @@ public class Stoplight extends Entity {
     boolean verticalTrafficRed;
     boolean horizontalTrafficRed;
 
-    // TODO: delete, redone logic
-    long redTimer = 10 * secToMilli;
-    boolean greenBeforeOff;
-    boolean yellowBeforeOff;
-    boolean redBeforeOff;
-
     Point centerGridP;
     Point bottomLightP;
-    Point bottomlightBoundaryP;
+    Point bottomLightBoundaryP;
     Point rightLightP;
-    Point rightlightBoundaryP;
+    Point rightLightBoundaryP;
     Point topLightP;
-    Point toplightBoundaryP;
+    Point topLightBoundaryP;
     Point leftLightP;
-    Point leftlightBoundaryP;
+    Point leftLightBoundaryP;
+    Rectangle boundingBoxB;
+    Rectangle boundingBoxR;
+    Rectangle boundingBoxT;
+    Rectangle boundingBoxL;
 
     BufferedImage[] images = new BufferedImage[4];
 
@@ -99,7 +99,14 @@ public class Stoplight extends Entity {
         }
     }
 
-    // TODO: LEFT OFF HERE, DONT COMPILE TILL DONE
+    public boolean checkCollision(Rectangle rec) {
+        for (Rectangle myRec : this.boundingBoxes) {
+            if (myRec.intersects(rec))
+                return true;
+        }
+        return false;
+    }
+
     public void updateImageArray() {
         switch (this.getState()) {
             case ALL_RED:
@@ -172,13 +179,25 @@ public class Stoplight extends Entity {
         int centerY = centerGridP.y;
         int ts = Settings.tileSize;
         bottomLightP = new Point(centerX, centerY + ts);
-        bottomlightBoundaryP = new Point(centerX + Settings.tileSize, centerY + 2 * ts);
+        bottomLightBoundaryP = new Point(centerX + Settings.tileSize, centerY + 2 * ts);
+        boundingBoxB = new Rectangle(bottomLightBoundaryP, new Dimension(ts, ts));
+
         rightLightP = new Point(centerX + ts, centerY);
-        rightlightBoundaryP = new Point(centerX + 2 * ts, centerY - ts);
+        rightLightBoundaryP = new Point(centerX + 2 * ts, centerY - ts);
+        boundingBoxR = new Rectangle(rightLightBoundaryP, new Dimension(ts, ts));
+
         topLightP = new Point(centerX, centerY - ts);
-        toplightBoundaryP = new Point(centerX - ts, centerY - 2 * ts);
+        topLightBoundaryP = new Point(centerX - ts, centerY - 2 * ts);
+        boundingBoxT = new Rectangle(topLightBoundaryP, new Dimension(ts, ts));
+
         leftLightP = new Point(centerX - ts, centerY);
-        leftlightBoundaryP = new Point(centerX - 2 * ts, centerY + ts);
+        leftLightBoundaryP = new Point(centerX - 2 * ts, centerY + ts);
+        boundingBoxL = new Rectangle(leftLightBoundaryP, new Dimension(ts, ts));
+        this.boundingBoxes = new Rectangle[4];
+        this.boundingBoxes[0] = boundingBoxB;
+        this.boundingBoxes[1] = boundingBoxR;
+        this.boundingBoxes[2] = boundingBoxT;
+        this.boundingBoxes[3] = boundingBoxL;
     }
 
     @Override
@@ -317,10 +336,10 @@ public class Stoplight extends Entity {
         g2.drawImage(images[2], topLightP.x, topLightP.y, Settings.tileSize, Settings.tileSize, null);
         g2.drawImage(images[3], leftLightP.x, leftLightP.y, Settings.tileSize, Settings.tileSize, null);
         g2.setColor(Color.RED);
-        g2.drawRect(bottomlightBoundaryP.x, bottomlightBoundaryP.y, Settings.tileSize, Settings.tileSize);
-        g2.drawRect(rightlightBoundaryP.x, rightlightBoundaryP.y, Settings.tileSize, Settings.tileSize);
-        g2.drawRect(toplightBoundaryP.x, toplightBoundaryP.y, Settings.tileSize, Settings.tileSize);
-        g2.drawRect(leftlightBoundaryP.x, leftlightBoundaryP.y, Settings.tileSize, Settings.tileSize);
+        g2.draw(boundingBoxB);
+        g2.draw(boundingBoxR);
+        g2.draw(boundingBoxT);
+        g2.draw(boundingBoxL);
 
     }
 

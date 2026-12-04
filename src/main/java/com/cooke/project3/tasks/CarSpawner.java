@@ -3,7 +3,6 @@ package com.cooke.project3.tasks;
 import com.cooke.project3.entities.Car;
 import com.cooke.project3.utils.Direction;
 import com.cooke.project3.utils.EntityCollection;
-import com.cooke.project3.utils.SpriteState;
 
 public class CarSpawner implements Runnable {
     private final Direction direction;
@@ -54,7 +53,7 @@ public class CarSpawner implements Runnable {
 
     @Override
     public void run() {
-        entities.put(new Car(this.x, this.y, this.direction), SpriteState.MOVING);
+        entities.putCar(new Car(this.x, this.y, this.direction));
         System.out.printf("Car spawned at (%d, %d) moving %s\n", this.x, this.y, this.direction.toString());
     }
 

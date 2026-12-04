@@ -1,6 +1,7 @@
 package com.cooke.project3.entities;
 
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.EnumMap;
@@ -21,7 +22,8 @@ public abstract class Entity {
     public int y;
     // TODO: refactor to private, get using getters/setters
     public Direction direction; // enum
-    public SpriteState state = SpriteState.DEFAULT;
+    public SpriteState state;
+    public Rectangle[] boundingBoxes;
 
     public Entity() {
         try {
