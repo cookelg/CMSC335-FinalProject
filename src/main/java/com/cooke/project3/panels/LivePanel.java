@@ -31,6 +31,13 @@ public class LivePanel extends JPanel implements Runnable {
     public final EntityCollection entities;
     public final TileManager tileM;
 
+    // Game loop stuff
+    double deltaTime = Settings.FRAME_TICK_NANO;
+    double intervalAccumulation = 0;
+    long lastTime;
+    long currentTime;
+    long timeElapsed;
+
     public LivePanel(EntityCollection entities, TileManager tileM) {
         this.setPreferredSize(new Dimension(Settings.screenWidth, Settings.screenHeight));
         this.setBackground(Color.BLACK);
@@ -42,8 +49,24 @@ public class LivePanel extends JPanel implements Runnable {
 
     @Override
     public void run() {
-        entities.updateEntities();
-        repaint();
+        resetTime();
+        while (!Thread.currentThread().isInterrupted()) {
+            currentTime = System.nanoTime();
+            timeElapsed = currentTime - lastTime;
+            intervalAccumulation += timeElapsed / deltaTime;
+            lastTime = currentTime;
+
+            if (intervalAccumulation >= 1) {
+                entities.updateEntities();
+                repaint();
+                intervalAccumulation--;
+            }
+        }
+    }
+
+    public void resetTime() {
+        lastTime = System.nanoTime();
+        intervalAccumulation = 0;
     }
 
     public void paintComponent(Graphics g) {

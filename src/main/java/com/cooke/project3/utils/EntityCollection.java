@@ -8,10 +8,12 @@ import java.util.concurrent.locks.ReentrantLock;
 import com.cooke.project3.entities.Car;
 import com.cooke.project3.entities.Entity;
 import com.cooke.project3.entities.Stoplight;
+
 import java.util.EnumMap;
 import java.util.Map;
 
 public class EntityCollection {
+
     private ReentrantLock entitiesLock = new ReentrantLock();
     private Condition _needsEmptySpace = entitiesLock.newCondition();
     private Condition _needsUnPaused = entitiesLock.newCondition();
@@ -49,14 +51,16 @@ public class EntityCollection {
             entitiesLock.lock();
             if (this.paused) {
                 this.paused = false;
+                System.out.println("System Un-Paused");
                 if (entitiesLock.hasWaiters(_needsUnPaused))
                     _needsUnPaused.signal();
-            } else
+            } else {
+                System.out.println("System Paused");
                 this.paused = true;
+            }
         } finally {
             entitiesLock.unlock();
         }
-        System.out.println("Un-Paused");
 
     }
 

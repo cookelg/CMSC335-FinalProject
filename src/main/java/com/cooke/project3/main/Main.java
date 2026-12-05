@@ -1,7 +1,8 @@
 package com.cooke.project3.main;
 
-import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
@@ -33,8 +34,11 @@ public class Main {
         // Settings.screenHeight / 2,
         // Settings.screenWidth / 2, 25);
 
-        Executor displayThread = Executors.newSingleThreadExecutor();
+        ExecutorService displayThread = Executors.newSingleThreadExecutor();
+        Future<?> gameLoop = displayThread.submit(livePanel);
+
         ScheduledExecutorService serviceThread = Executors.newScheduledThreadPool(10);
+        Runtime.getRuntime().addShutdownHook(new Thread(serviceThread::shutdown));
 
         serviceThread.scheduleWithFixedDelay(despawner, 10, (long) (Settings.FRAME_TICK_MILLI * 15),
                 TimeUnit.MILLISECONDS);
@@ -43,9 +47,7 @@ public class Main {
         // serviceThread.scheduleWithFixedDelay(carSpawnerSouth, 0, 1,
         // TimeUnit.SECONDS);
 
-        Runtime.getRuntime().addShutdownHook(new Thread(serviceThread::shutdown));
-
-        StatusPanel statusPanel = new StatusPanel(livePanel, entities, tileM, serviceThread);
+        StatusPanel statusPanel = new StatusPanel(livePanel, entities, tileM, serviceThread, displayThread, gameLoop);
         JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, livePanel, statusPanel);
         window.add(splitPane);
         window.pack();
@@ -54,25 +56,25 @@ public class Main {
         window.setVisible(true);
 
         // frame rate control uses delta time accumulation
-        double deltaTime = Settings.FRAME_TICK_NANO;
-        double intervalAccumulation = 0;
-        long lastTime = System.nanoTime();
-        long currentTime;
-        long timeElapsed;
-        while (true) {
-            currentTime = System.nanoTime();
-            timeElapsed = currentTime - lastTime;
-            intervalAccumulation += timeElapsed / deltaTime;
-            lastTime = currentTime;
-
-            if (intervalAccumulation >= 1) {
-                // When the appropriate amount of time has passed:
-                // 1) update the information for all objects,
-                // 2) draw all objects to the screen.
-                displayThread.execute(livePanel);
-
-                intervalAccumulation--;
-            }
-        }
+        // double deltaTime = Settings.FRAME_TICK_NANO;
+        // double intervalAccumulation = 0;
+        // long lastTime = System.nanoTime();
+        // long currentTime;
+        // long timeElapsed;
+        // while (true) {
+        // currentTime = System.nanoTime();
+        // timeElapsed = currentTime - lastTime;
+        // intervalAccumulation += timeElapsed / deltaTime;
+        // lastTime = currentTime;
+        //
+        // if (intervalAccumulation >= 1) {
+        // // When the appropriate amount of time has passed:
+        // // 1) update the information for all objects,
+        // // 2) draw all objects to the screen.
+        // displayThread.execute(livePanel);
+        //
+        // intervalAccumulation--;
+        // }
+        // }
     }
 }

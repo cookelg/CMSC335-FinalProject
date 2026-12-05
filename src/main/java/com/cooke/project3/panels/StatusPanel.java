@@ -2,7 +2,6 @@ package com.cooke.project3.panels;
 
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Point;
 import java.awt.event.ActionListener;
@@ -13,6 +12,8 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -66,16 +67,17 @@ public class StatusPanel extends JPanel implements MouseListener {
     private ArrayList<ScheduledFuture<?>> carSpawnThreads = new ArrayList<>();
 
     // Control Buttons
-    private final JPanel bottomPanel = new JPanel(new FlowLayout());
+    private final JPanel bottomPanel = new JPanel(new GridLayout(3, 2));
     JButton killAllCars = new JButton("Kill All Cars");
     JButton killAllSpawners = new JButton("Kill All Spawners");
     JButton killAllStopLights = new JButton("Kill All StopLights");
     JButton saveMap = new JButton("Save Map");
 
-    ButtonGroup playAndPause = new ButtonGroup();
-    JButton btnPlay;
-    JButton btnPause;
-    ScheduledFuture<?> pausingTask;
+    ImageIcon play;
+    ImageIcon pause;
+    JToggleButton btnPlayPause = new JToggleButton();
+    Future<?> gameLoop;
+    boolean paused = false;
 
     int carSpawnerCount = 0;
 
@@ -83,15 +85,18 @@ public class StatusPanel extends JPanel implements MouseListener {
     private final TileManager tileM;
     private final LivePanel lp;
 
-    ScheduledExecutorService serviceThread;
+    ScheduledExecutorService taskScheduler;
+    ExecutorService gameLoopScheduler;
 
     public StatusPanel(LivePanel lp, EntityCollection entities, TileManager tileM,
-            ScheduledExecutorService serviceThread) {
+            ScheduledExecutorService taskScheduler, ExecutorService gameLoopScheduler, Future<?> gameLoop) {
         this.entities = entities;
         this.lp = lp;
         this.lp.addMouseListener(this);
         this.tileM = tileM;
-        this.serviceThread = serviceThread;
+        this.taskScheduler = taskScheduler;
+        this.gameLoopScheduler = gameLoopScheduler;
+        this.gameLoop = gameLoop;
 
         this.setLayout(new GridLayout(3, 1, 10, 10));
         this.setPreferredSize(new Dimension(Settings.screenWidth / 3, Settings.screenHeight));
@@ -108,21 +113,6 @@ public class StatusPanel extends JPanel implements MouseListener {
     }
 
     private void loadIcons() {
-        try {
-            BufferedImage imgPlay = ImageIO.read(getClass().getResourceAsStream("/icons/play.png"));
-            BufferedImage imgPause = ImageIO.read(getClass().getResourceAsStream("/icons/pause.png"));
-            ImageIcon play = new ImageIcon(imgPlay);
-            ImageIcon pause = new ImageIcon(imgPause);
-
-            btnPlay = new JButton(play);
-            btnPause = new JButton(pause);
-            playAndPause.add(btnPlay);
-            playAndPause.add(btnPause);
-
-        } catch (IOException e) {
-            System.out.println("FileNotFound");
-            e.printStackTrace();
-        }
     }
 
     private void loadTileDropper() {
@@ -224,9 +214,42 @@ public class StatusPanel extends JPanel implements MouseListener {
     }
 
     public void loadControls() {
+        try {
+            BufferedImage imgPlay = ImageIO.read(getClass().getResourceAsStream("/icons/play.png"));
+            BufferedImage imgPause = ImageIO.read(getClass().getResourceAsStream("/icons/pause.png"));
+            play = new ImageIcon(imgPlay);
+            pause = new ImageIcon(imgPause);
+            btnPlayPause.setIcon(play);
+        } catch (IOException e) {
+            System.out.println("FileNotFound");
+            e.printStackTrace();
+        }
+
+        btnPlayPause.addItemListener(e -> {
+            if (e.getStateChange() == ItemEvent.SELECTED) {
+                if (!paused) {
+                    btnPlayPause.setIcon(pause);
+                    paused = true;
+                    taskScheduler.schedule(() -> {
+                        gameLoop.cancel(true);
+                        entities.togglePause();
+                    }, 0, TimeUnit.SECONDS);
+                }
+            } else {
+                if (paused) {
+                    paused = false;
+                    btnPlayPause.setIcon(play);
+                    taskScheduler.schedule(() -> {
+                        entities.togglePause();
+                        gameLoop = gameLoopScheduler.submit(lp);
+                    }, 0, TimeUnit.SECONDS);
+                }
+            }
+        });
+
         this.bottomPanel.add(killAllCars);
         killAllCars.addActionListener(e -> {
-            serviceThread.schedule(() -> {
+            taskScheduler.schedule(() -> {
                 entities.killAllCars();
             }, 0, TimeUnit.SECONDS);
         });
@@ -241,7 +264,7 @@ public class StatusPanel extends JPanel implements MouseListener {
 
         this.bottomPanel.add(killAllStopLights);
         killAllStopLights.addActionListener(e -> {
-            serviceThread.schedule(() -> {
+            taskScheduler.schedule(() -> {
                 entities.killAllLights();
             }, 0, TimeUnit.SECONDS);
         });
@@ -251,18 +274,7 @@ public class StatusPanel extends JPanel implements MouseListener {
             tileM.saveMapToFile();
         });
 
-        this.bottomPanel.add(btnPlay);
-        btnPlay.addActionListener(e -> {
-            serviceThread.schedule(() -> {
-                entities.togglePause();
-            }, 0, TimeUnit.SECONDS);
-        });
-        this.bottomPanel.add(btnPause);
-        btnPause.addActionListener(e -> {
-            serviceThread.schedule(() -> {
-                entities.togglePause();
-            }, 0, TimeUnit.SECONDS);
-        });
+        this.bottomPanel.add(btnPlayPause);
 
     }
 
@@ -272,24 +284,24 @@ public class StatusPanel extends JPanel implements MouseListener {
         Point p = Settings.getTileUpperLeftCoord(clickedCoords);
         System.out.println("Extracted Coordinates " + clickedCoords);
         if (this.tileMode) {
-            serviceThread.schedule(() -> {
+            taskScheduler.schedule(() -> {
                 tileM.addTile(p, RoadTiles.valueOf(selectedTileType));
             }, 0, TimeUnit.SECONDS);
         }
         if (this.carSpawnMode) {
-            serviceThread.schedule(() -> {
+            taskScheduler.schedule(() -> {
                 entities.spawnCar(p.x, p.y, spawnDirection, 2);
             }, 0, TimeUnit.SECONDS);
         }
         if (this.stoplightSpawnMode) {
-            serviceThread.schedule(() -> {
+            taskScheduler.schedule(() -> {
                 entities.spawnStoplight(p.x, p.y, spawnDirection);
             }, 0, TimeUnit.SECONDS);
         }
         if (this.placeCarSpawnMode) {
             if (carSpawnerCount < Settings.SPAWNER_CAP) {
                 CarSpawner cs = new CarSpawner(entities, spawnDirection, p.x, p.y);
-                ScheduledFuture<?> sf = serviceThread.scheduleWithFixedDelay(cs, 0, 10, TimeUnit.SECONDS);
+                ScheduledFuture<?> sf = taskScheduler.scheduleWithFixedDelay(cs, 0, 10, TimeUnit.SECONDS);
                 carSpawnThreads.add(sf);
                 carSpawnerCount++;
             }
