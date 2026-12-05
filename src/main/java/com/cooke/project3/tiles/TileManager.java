@@ -2,7 +2,14 @@ package com.cooke.project3.tiles;
 
 import java.awt.Graphics2D;
 import java.awt.Point;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.concurrent.locks.ReentrantLock;
 
 import javax.imageio.ImageIO;
@@ -18,6 +25,7 @@ public class TileManager {
         this.tileMap = new int[Settings.maxScreenRow][Settings.maxScreenCol];
         tiles = new Tile[10];
         this.getTileImages();
+        this.loadDefaultMap();
 
     }
 
@@ -71,18 +79,63 @@ public class TileManager {
         }
     }
 
+    public void saveMapToFile() {
+        int[][] mapCopy;
+        try {
+            tileLock.lock();
+            mapCopy = tileMap;
+        } finally {
+            tileLock.unlock();
+        }
+        try {
+            Path path = Paths.get("resources/maps/map01.txt");
+            BufferedWriter os = Files.newBufferedWriter(path);
+            for (int row = 0; row < tileMap.length; row++) {
+                for (int col = 0; col < tileMap[row].length; col++) {
+                    String num = String.valueOf(mapCopy[row][col]);
+                    os.write(num);
+                    if (col == tileMap[row].length - 1)
+                        os.newLine();
+                    else
+                        os.write(" ");
+                }
+            }
+            os.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void loadDefaultMap() {
+        try {
+            tileLock.lock();
+
+            InputStream is = getClass().getResourceAsStream("/maps/map01.txt");
+            BufferedReader br = new BufferedReader(new InputStreamReader(is));
+
+            for (int row = 0; row < tileMap.length; row++) {
+                String line = br.readLine();
+                String numbers[] = line.split(" ");
+                for (int col = 0; col < tileMap[row].length; col++) {
+                    int num = Integer.parseInt(numbers[col]);
+                    tileMap[row][col] = num;
+                }
+            }
+            br.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            tileLock.unlock();
+        }
+    }
+
     public void draw(Graphics2D g2) {
         try {
             tileLock.lock();
-            for (int i = 0; i < tileMap.length; i++) {
-                for (int j = 0; j < tileMap[i].length; j++) {
-                    g2.drawImage(tiles[tileMap[i][j]].image, j * Settings.tileSize, i *
-                            Settings.tileSize,
-                            Settings.tileSize, Settings.tileSize, null);
-                    // g2.drawImage(tiles[RoadTiles.CENTERLINE_H.getIndex()].image, j *
-                    // Settings.tileSize,
-                    // i * Settings.tileSize,
-                    // Settings.tileSize, Settings.tileSize, null);
+            int ts = Settings.tileSize;
+            for (int row = 0; row < tileMap.length; row++) {
+                for (int col = 0; col < tileMap[row].length; col++) {
+                    g2.drawImage(tiles[tileMap[row][col]].image, col * ts, row * ts, ts, ts, null);
                 }
             }
         } finally {

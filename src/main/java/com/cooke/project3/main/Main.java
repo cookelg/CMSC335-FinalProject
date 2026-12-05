@@ -20,7 +20,7 @@ public class Main {
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setTitle("Main");
 
-        EntityCollection entities = new EntityCollection(10);
+        EntityCollection entities = new EntityCollection(15);
         EntityDespawner despawner = new EntityDespawner(entities);
 
         TileManager tileM = new TileManager();
@@ -34,7 +34,7 @@ public class Main {
         // Settings.screenWidth / 2, 25);
 
         Executor displayThread = Executors.newSingleThreadExecutor();
-        ScheduledExecutorService serviceThread = Executors.newScheduledThreadPool(4);
+        ScheduledExecutorService serviceThread = Executors.newScheduledThreadPool(10);
 
         serviceThread.scheduleWithFixedDelay(despawner, 10, (long) (Settings.FRAME_TICK_MILLI * 15),
                 TimeUnit.MILLISECONDS);

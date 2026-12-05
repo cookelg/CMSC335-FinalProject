@@ -66,6 +66,7 @@ public class StatusPanel extends JPanel implements MouseListener {
     JButton killAllCars = new JButton("Kill All Cars");
     JButton killAllSpawners = new JButton("Kill All Spawners");
     JButton killAllStopLights = new JButton("Kill All StopLights");
+    JButton saveMap = new JButton("Save Map");
     int carSpawnerCount = 0;
 
     private final EntityCollection entities;
@@ -215,6 +216,11 @@ public class StatusPanel extends JPanel implements MouseListener {
                 entities.killAllLights();
             }, 0, TimeUnit.SECONDS);
         });
+
+        this.bottomPanel.add(saveMap);
+        saveMap.addActionListener(e -> {
+            tileM.saveMapToFile();
+        });
     }
 
     @Override
@@ -229,7 +235,7 @@ public class StatusPanel extends JPanel implements MouseListener {
         }
         if (this.carSpawnMode) {
             serviceThread.schedule(() -> {
-                entities.spawnCar(p.x, p.y, spawnDirection, 2);
+                entities.spawnCar(p.x, p.y, spawnDirection, 1);
             }, 0, TimeUnit.SECONDS);
         }
         if (this.stoplightSpawnMode) {
@@ -240,7 +246,7 @@ public class StatusPanel extends JPanel implements MouseListener {
         if (this.placeCarSpawnMode) {
             if (carSpawnerCount < Settings.SPAWNER_CAP) {
                 CarSpawner cs = new CarSpawner(entities, spawnDirection, p.x, p.y);
-                ScheduledFuture<?> sf = serviceThread.scheduleWithFixedDelay(cs, 0, 2, TimeUnit.SECONDS);
+                ScheduledFuture<?> sf = serviceThread.scheduleWithFixedDelay(cs, 0, 15, TimeUnit.SECONDS);
                 carSpawnThreads.add(sf);
                 carSpawnerCount++;
             }

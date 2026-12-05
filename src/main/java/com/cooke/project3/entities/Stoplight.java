@@ -1,6 +1,5 @@
 package com.cooke.project3.entities;
 
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
@@ -152,16 +151,19 @@ public class Stoplight extends Entity {
             this.yellowTimer = this.secToMilli * 15;
     }
 
-    public boolean checkCarCollision(Direction d, Rectangle carSensor) {
-        Rectangle stoplightCollisionBox = this.getBoundingBox(d);
+    public boolean checkCarCollision(Car car) {
+        Direction carDirection = car.getDirection();
+        Rectangle stoplightCollisionBox = this.getBoundingBox(carDirection);
+        Rectangle carSensor = car.getBoundingBox(carDirection);
         boolean collision = carSensor.intersects(stoplightCollisionBox);
         if (collision) {
             SpriteState currentLightState = this.getState();
             boolean allRed = currentLightState == SpriteState.ALL_RED;
 
-            if (allRed)
+            if (allRed) {
+                car.setState(SpriteState.STOPPED_FOR_LIGHT);
                 return true;
-
+            }
             boolean vIsGreen = currentLightState == SpriteState.V_TRAFFIC_GREEN;
             boolean vIsYellow = currentLightState == SpriteState.V_TRAFFIC_YELLOW;
             boolean vIsOff = currentLightState == SpriteState.V_TRAFFIC_OFF;
@@ -169,19 +171,27 @@ public class Stoplight extends Entity {
             boolean hIsYellow = currentLightState == SpriteState.H_TRAFFIC_YELLOW;
             boolean hIsOff = currentLightState == SpriteState.H_TRAFFIC_OFF;
 
-            switch (d) {
+            switch (carDirection) {
                 case NORTH:
                 case SOUTH:
-                    if (vIsGreen || vIsYellow || vIsOff)
+                    if (vIsGreen || vIsYellow || vIsOff) {
+                        car.setState(SpriteState.MOVING);
                         return false;
-                    if (hIsGreen || hIsYellow || hIsOff)
+                    }
+                    if (hIsGreen || hIsYellow || hIsOff) {
+                        car.setState(SpriteState.STOPPED_FOR_LIGHT);
                         return true;
+                    }
                 case EAST:
                 case WEST:
-                    if (hIsGreen || hIsYellow || hIsOff)
+                    if (hIsGreen || hIsYellow || hIsOff) {
+                        car.setState(SpriteState.MOVING);
                         return false;
-                    if (vIsGreen || vIsYellow || vIsOff)
+                    }
+                    if (vIsGreen || vIsYellow || vIsOff) {
+                        car.setState(SpriteState.STOPPED_FOR_LIGHT);
                         return true;
+                    }
             }
         }
         return false;
@@ -389,14 +399,14 @@ public class Stoplight extends Entity {
         g2.drawImage(images[1], rightLightP.x, rightLightP.y, Settings.tileSize, Settings.tileSize, null);
         g2.drawImage(images[2], topLightP.x, topLightP.y, Settings.tileSize, Settings.tileSize, null);
         g2.drawImage(images[3], leftLightP.x, leftLightP.y, Settings.tileSize, Settings.tileSize, null);
-        g2.setColor(Color.RED);
-        g2.draw(getBoundingBox(Direction.NORTH));
-        g2.setColor(Color.BLUE);
-        g2.draw(getBoundingBox(Direction.EAST));
-        g2.setColor(Color.GREEN);
-        g2.draw(getBoundingBox(Direction.WEST));
-        g2.setColor(Color.YELLOW);
-        g2.draw(getBoundingBox(Direction.SOUTH));
+        // g2.setColor(Color.RED);
+        // g2.draw(getBoundingBox(Direction.NORTH));
+        // g2.setColor(Color.BLUE);
+        // g2.draw(getBoundingBox(Direction.EAST));
+        // g2.setColor(Color.GREEN);
+        // g2.draw(getBoundingBox(Direction.WEST));
+        // g2.setColor(Color.YELLOW);
+        // g2.draw(getBoundingBox(Direction.SOUTH));
 
     }
 

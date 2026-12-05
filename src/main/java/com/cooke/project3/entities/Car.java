@@ -33,7 +33,7 @@ public class Car extends Entity {
         this.x = x;
         this.y = y;
         this.direction = direction;
-        this.velocity = 2;
+        this.velocity = 1;
         this.state = SpriteState.MOVING;
         loadImages();
         updateBoundingBox();
@@ -75,28 +75,32 @@ public class Car extends Entity {
 
         switch (this.getDirection()) {
             case NORTH:
-                bbNorthP.setLocation(spriteX + boxSize - (boxSize / 2.0), spriteY - boxSize);
-                bbEastP.setLocation(spriteX + boxSize - (boxSize / 2.0), spriteY);
-                bbWestP.setLocation(spriteX + boxSize - (boxSize / 2.0), spriteY + boxSize * 2.0);
-                bbSouthP.setLocation(spriteX + boxSize - (boxSize / 2.0), spriteY + boxSize * 3.0);
+                bbNorthP.setLocation(spriteX + boxSize + (boxSize / 2.0), spriteY - boxSize);
+                bbEastP.setLocation(spriteX + boxSize + (boxSize / 2.0), spriteY);
+                bbWestP.setLocation(spriteX + boxSize + (boxSize / 2.0), spriteY + boxSize * 2.0);
+                bbSouthP.setLocation(spriteX + boxSize + (boxSize / 2.0), spriteY + boxSize * 3.0);
                 break;
             case SOUTH:
-                bbNorthP.setLocation(spriteX + boxSize - (boxSize / 2.0), spriteY);
-                bbEastP.setLocation(spriteX + boxSize - (boxSize / 2.0), spriteY + boxSize);
-                bbWestP.setLocation(spriteX + boxSize - (boxSize / 2.0), spriteY + boxSize * 3.0);
-                bbSouthP.setLocation(spriteX + boxSize - (boxSize / 2.0), spriteY + boxSize * 4.0);
+                bbNorthP.setLocation(spriteX + boxSize + (boxSize / 2.0), spriteY);
+                bbEastP.setLocation(spriteX + boxSize + (boxSize / 2.0), spriteY + boxSize);
+                bbWestP.setLocation(spriteX + boxSize + (boxSize / 2.0), spriteY + boxSize * 3.0);
+                bbSouthP.setLocation(spriteX + boxSize + (boxSize / 2.0), spriteY + boxSize * 4.0);
                 break;
             case EAST:
-                bbNorthP.setLocation(spriteX + boxSize * 3.0, spriteY - boxSize - (boxSize / 2.0));
-                bbEastP.setLocation(spriteX + boxSize * 4.0, spriteY - boxSize - (boxSize / 2.0));
-                bbWestP.setLocation(spriteX + boxSize, spriteY - boxSize - (boxSize / 2.0));
-                bbSouthP.setLocation(spriteX, spriteY - boxSize - (boxSize / 2.0));
+                bbNorthP.setLocation(spriteX + boxSize * 3.0, spriteY + boxSize + (boxSize / 2.0));
+                bbEastP.setLocation(spriteX + boxSize * 4.0, spriteY + boxSize + (boxSize / 2.0));
+                // bbWestP.setLocation(spriteX + boxSize, spriteY + boxSize + (boxSize / 2.0));
+                // bbSouthP.setLocation(spriteX, spriteY + boxSize + (boxSize / 2.0));
+                bbWestP.setLocation(spriteX, spriteY + boxSize + (boxSize / 2.0));
+                bbSouthP.setLocation(spriteX + boxSize, spriteY + boxSize + (boxSize / 2.0));
                 break;
             case WEST:
-                bbNorthP.setLocation(spriteX + boxSize * 2.0, spriteY - boxSize - (boxSize / 2.0));
-                bbEastP.setLocation(spriteX + boxSize * 3.0, spriteY - boxSize - (boxSize / 2.0));
-                bbWestP.setLocation(spriteX, spriteY - boxSize - (boxSize / 2.0));
-                bbSouthP.setLocation(spriteX - boxSize, spriteY - boxSize - (boxSize / 2.0));
+                bbNorthP.setLocation(spriteX + boxSize * 2.0, spriteY + boxSize + (boxSize / 2.0));
+                bbEastP.setLocation(spriteX + boxSize * 3.0, spriteY + boxSize + (boxSize / 2.0));
+                // bbWestP.setLocation(spriteX, spriteY + boxSize + (boxSize / 2.0));
+                // bbSouthP.setLocation(spriteX - boxSize, spriteY + boxSize + (boxSize / 2.0));
+                bbWestP.setLocation(spriteX - boxSize, spriteY + boxSize + (boxSize / 2.0));
+                bbSouthP.setLocation(spriteX, spriteY + boxSize + (boxSize / 2.0));
                 break;
         }
 
@@ -109,46 +113,6 @@ public class Car extends Entity {
         this.setBoundingBox(Direction.EAST, bbEast);
         this.setBoundingBox(Direction.WEST, bbWest);
         this.setBoundingBox(Direction.SOUTH, bbSouth);
-    }
-
-    public boolean checkCarCollision(Car otherCar) {
-        Direction sensorKey = this.getDirection();
-        Direction bodyKey = sensorKey == Direction.NORTH ? Direction.SOUTH : Direction.NORTH;
-        boolean collision = false;
-        switch (sensorKey) {
-            case NORTH:
-                bodyKey = Direction.SOUTH;
-                break;
-            case SOUTH:
-                bodyKey = Direction.NORTH;
-                break;
-            case EAST:
-                bodyKey = Direction.WEST;
-                break;
-            case WEST:
-                bodyKey = Direction.EAST;
-                break;
-        }
-        Rectangle mySensor = this.getBoundingBox(sensorKey);
-        Rectangle myBody = this.getBoundingBox(bodyKey);
-        Rectangle otherSensor = otherCar.getBoundingBox(sensorKey);
-        Rectangle otherBody = otherCar.getBoundingBox(bodyKey);
-
-        boolean IhitThem = mySensor.intersects(otherBody);
-        boolean theyHitMe = otherSensor.intersects(myBody);
-        boolean stoppedByLight = this.getState() == SpriteState.STOPPED_FOR_LIGHT;
-
-        if (IhitThem) {
-            this.setState(SpriteState.STOPPED_FOR_CAR);
-            collision = true;
-        } else if (theyHitMe) {
-            otherCar.setState(SpriteState.STOPPED_FOR_CAR);
-            collision = true;
-        } else if (stoppedByLight) {
-            return collision;
-        } else
-            this.setState(SpriteState.MOVING);
-        return collision;
     }
 
     public BufferedImage getImage(Direction d) {
@@ -206,14 +170,14 @@ public class Car extends Entity {
         image = getImage(this.direction);
 
         g2.drawImage(image, this.x, this.y, Settings.tileSize, Settings.tileSize, null);
-        g2.setColor(Color.RED);
-        g2.draw(getBoundingBox(Direction.NORTH));
-        g2.setColor(Color.BLUE);
-        g2.draw(getBoundingBox(Direction.EAST));
-        g2.setColor(Color.GREEN);
-        g2.draw(getBoundingBox(Direction.WEST));
-        g2.setColor(Color.YELLOW);
-        g2.draw(getBoundingBox(Direction.SOUTH));
+        // g2.setColor(Color.RED);
+        // g2.draw(getBoundingBox(Direction.NORTH));
+        // g2.setColor(Color.BLUE);
+        // g2.draw(getBoundingBox(Direction.EAST));
+        // g2.setColor(Color.GREEN);
+        // g2.draw(getBoundingBox(Direction.WEST));
+        // g2.setColor(Color.YELLOW);
+        // g2.draw(getBoundingBox(Direction.SOUTH));
 
     }
 
