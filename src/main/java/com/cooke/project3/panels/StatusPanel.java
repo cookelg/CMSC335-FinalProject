@@ -9,14 +9,18 @@ import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
+import javax.imageio.ImageIO;
 import javax.swing.AbstractButton;
 import javax.swing.ButtonGroup;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
@@ -67,6 +71,12 @@ public class StatusPanel extends JPanel implements MouseListener {
     JButton killAllSpawners = new JButton("Kill All Spawners");
     JButton killAllStopLights = new JButton("Kill All StopLights");
     JButton saveMap = new JButton("Save Map");
+
+    ButtonGroup playAndPause = new ButtonGroup();
+    JButton btnPlay;
+    JButton btnPause;
+    ScheduledFuture<?> pausingTask;
+
     int carSpawnerCount = 0;
 
     private final EntityCollection entities;
@@ -91,9 +101,28 @@ public class StatusPanel extends JPanel implements MouseListener {
         this.add(midPanel);
         this.add(bottomPanel);
 
+        loadIcons();
         loadTileDropper();
         loadEntitySpawner();
         loadControls();
+    }
+
+    private void loadIcons() {
+        try {
+            BufferedImage imgPlay = ImageIO.read(getClass().getResourceAsStream("/icons/play.png"));
+            BufferedImage imgPause = ImageIO.read(getClass().getResourceAsStream("/icons/pause.png"));
+            ImageIcon play = new ImageIcon(imgPlay);
+            ImageIcon pause = new ImageIcon(imgPause);
+
+            btnPlay = new JButton(play);
+            btnPause = new JButton(pause);
+            playAndPause.add(btnPlay);
+            playAndPause.add(btnPause);
+
+        } catch (IOException e) {
+            System.out.println("FileNotFound");
+            e.printStackTrace();
+        }
     }
 
     private void loadTileDropper() {
@@ -221,6 +250,20 @@ public class StatusPanel extends JPanel implements MouseListener {
         saveMap.addActionListener(e -> {
             tileM.saveMapToFile();
         });
+
+        this.bottomPanel.add(btnPlay);
+        btnPlay.addActionListener(e -> {
+            serviceThread.schedule(() -> {
+                entities.togglePause();
+            }, 0, TimeUnit.SECONDS);
+        });
+        this.bottomPanel.add(btnPause);
+        btnPause.addActionListener(e -> {
+            serviceThread.schedule(() -> {
+                entities.togglePause();
+            }, 0, TimeUnit.SECONDS);
+        });
+
     }
 
     @Override
@@ -235,7 +278,7 @@ public class StatusPanel extends JPanel implements MouseListener {
         }
         if (this.carSpawnMode) {
             serviceThread.schedule(() -> {
-                entities.spawnCar(p.x, p.y, spawnDirection, 1);
+                entities.spawnCar(p.x, p.y, spawnDirection, 2);
             }, 0, TimeUnit.SECONDS);
         }
         if (this.stoplightSpawnMode) {
@@ -246,7 +289,7 @@ public class StatusPanel extends JPanel implements MouseListener {
         if (this.placeCarSpawnMode) {
             if (carSpawnerCount < Settings.SPAWNER_CAP) {
                 CarSpawner cs = new CarSpawner(entities, spawnDirection, p.x, p.y);
-                ScheduledFuture<?> sf = serviceThread.scheduleWithFixedDelay(cs, 0, 15, TimeUnit.SECONDS);
+                ScheduledFuture<?> sf = serviceThread.scheduleWithFixedDelay(cs, 0, 10, TimeUnit.SECONDS);
                 carSpawnThreads.add(sf);
                 carSpawnerCount++;
             }

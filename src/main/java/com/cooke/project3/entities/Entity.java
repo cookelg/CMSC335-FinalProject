@@ -18,6 +18,7 @@ public abstract class Entity {
     protected final Map<Direction, Rectangle> boundingBoxes = new EnumMap<>(Direction.class);
     protected final EntityTimer timer;
     BufferedImage fileNotFound;
+    public boolean userSpawned = false;
 
     public int x;
     public int y;

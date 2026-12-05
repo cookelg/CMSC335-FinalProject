@@ -15,8 +15,8 @@ import com.cooke.project3.utils.SpriteState;
 
 public class Stoplight extends Entity {
     final long secToMilli = 1000;
-    final long greenTimer = 10 * secToMilli;
-    int yellowScale = 2;
+    final long greenTimer = 5 * secToMilli;
+    int yellowScale = 1;
     long yellowTimer = yellowScale * secToMilli;
     long offTimer = secToMilli / 6;
     long bothRedPause = yellowTimer;
@@ -152,47 +152,56 @@ public class Stoplight extends Entity {
     }
 
     public boolean checkCarCollision(Car car) {
-        Direction carDirection = car.getDirection();
-        Rectangle stoplightCollisionBox = this.getBoundingBox(carDirection);
-        Rectangle carSensor = car.getBoundingBox(carDirection);
-        boolean collision = carSensor.intersects(stoplightCollisionBox);
-        if (collision) {
-            SpriteState currentLightState = this.getState();
-            boolean allRed = currentLightState == SpriteState.ALL_RED;
+        int limit = Settings.tileSize * 4;
+        boolean proximityB = car.distanceFromCar(this.bottomLightP) <= limit;
+        boolean proximityR = car.distanceFromCar(this.rightLightP) <= limit;
+        boolean proximityT = car.distanceFromCar(this.topLightP) <= limit;
+        boolean proximityL = car.distanceFromCar(this.leftLightP) <= limit;
+        boolean closeEnough = proximityB || proximityR || proximityT || proximityL;
+        if (closeEnough) {
+            Direction carDirection = car.getDirection();
+            Rectangle stoplightCollisionBox = this.getBoundingBox(carDirection);
+            Rectangle carSensor = car.getBoundingBox(carDirection);
+            boolean collision = carSensor.intersects(stoplightCollisionBox);
+            if (collision) {
+                SpriteState currentLightState = this.getState();
+                boolean allRed = currentLightState == SpriteState.ALL_RED;
 
-            if (allRed) {
-                car.setState(SpriteState.STOPPED_FOR_LIGHT);
-                return true;
-            }
-            boolean vIsGreen = currentLightState == SpriteState.V_TRAFFIC_GREEN;
-            boolean vIsYellow = currentLightState == SpriteState.V_TRAFFIC_YELLOW;
-            boolean vIsOff = currentLightState == SpriteState.V_TRAFFIC_OFF;
-            boolean hIsGreen = currentLightState == SpriteState.H_TRAFFIC_GREEN;
-            boolean hIsYellow = currentLightState == SpriteState.H_TRAFFIC_YELLOW;
-            boolean hIsOff = currentLightState == SpriteState.H_TRAFFIC_OFF;
+                if (allRed) {
+                    car.setState(SpriteState.STOPPED_FOR_LIGHT);
+                    return true;
+                }
+                boolean vIsGreen = currentLightState == SpriteState.V_TRAFFIC_GREEN;
+                boolean vIsYellow = currentLightState == SpriteState.V_TRAFFIC_YELLOW;
+                boolean vIsOff = currentLightState == SpriteState.V_TRAFFIC_OFF;
+                boolean hIsGreen = currentLightState == SpriteState.H_TRAFFIC_GREEN;
+                boolean hIsYellow = currentLightState == SpriteState.H_TRAFFIC_YELLOW;
+                boolean hIsOff = currentLightState == SpriteState.H_TRAFFIC_OFF;
 
-            switch (carDirection) {
-                case NORTH:
-                case SOUTH:
-                    if (vIsGreen || vIsYellow || vIsOff) {
-                        car.setState(SpriteState.MOVING);
-                        return false;
-                    }
-                    if (hIsGreen || hIsYellow || hIsOff) {
-                        car.setState(SpriteState.STOPPED_FOR_LIGHT);
-                        return true;
-                    }
-                case EAST:
-                case WEST:
-                    if (hIsGreen || hIsYellow || hIsOff) {
-                        car.setState(SpriteState.MOVING);
-                        return false;
-                    }
-                    if (vIsGreen || vIsYellow || vIsOff) {
-                        car.setState(SpriteState.STOPPED_FOR_LIGHT);
-                        return true;
-                    }
+                switch (carDirection) {
+                    case NORTH:
+                    case SOUTH:
+                        if (vIsGreen || vIsYellow || vIsOff) {
+                            car.setState(SpriteState.MOVING);
+                            return false;
+                        }
+                        if (hIsGreen || hIsYellow || hIsOff) {
+                            car.setState(SpriteState.STOPPED_FOR_LIGHT);
+                            return true;
+                        }
+                    case EAST:
+                    case WEST:
+                        if (hIsGreen || hIsYellow || hIsOff) {
+                            car.setState(SpriteState.MOVING);
+                            return false;
+                        }
+                        if (vIsGreen || vIsYellow || vIsOff) {
+                            car.setState(SpriteState.STOPPED_FOR_LIGHT);
+                            return true;
+                        }
+                }
             }
+            return false;
         }
         return false;
     }

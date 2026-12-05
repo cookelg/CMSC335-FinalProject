@@ -1,6 +1,5 @@
 package com.cooke.project3.entities;
 
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
@@ -18,7 +17,9 @@ import com.cooke.project3.utils.SpriteState;
 public class Car extends Entity {
     public static final int BOUNDING_BOX_SIZE = Settings.tileSize / 4;
     private final Dimension bbDimension = new Dimension(BOUNDING_BOX_SIZE, BOUNDING_BOX_SIZE);
+    public boolean beingChecked = false;
     private int velocity;
+
     Point bbNorthP = new Point();
     Point bbEastP = new Point();
     Point bbWestP = new Point();
@@ -121,6 +122,104 @@ public class Car extends Entity {
         return super.getImage(d, 1);
     }
 
+    public boolean checkFrontCollisionWith(Entity entity) {
+        if (distanceFromCar(entity) <= Settings.tileSize * 4) {
+            Rectangle mySensor = this.getBoundingBox(this.getDirection());
+            for (Rectangle theirBody : entity.boundingBoxes.values()) {
+                if (mySensor.intersects(theirBody))
+                    return true;
+            }
+            return false;
+        }
+        return false;
+    }
+
+    public boolean checkFrontCollisionWithCar(Car otherCar) {
+        if (distanceFromCar(otherCar) <= Settings.tileSize * 4) {
+            Rectangle mySensor = this.getBoundingBox(this.getDirection());
+            Rectangle[] theirBodyParts = new Rectangle[3];
+            switch (otherCar.getDirection()) {
+                case NORTH:
+                    theirBodyParts[0] = (otherCar.getBoundingBox(Direction.EAST));
+                    theirBodyParts[1] = (otherCar.getBoundingBox(Direction.WEST));
+                    theirBodyParts[2] = (otherCar.getBoundingBox(Direction.SOUTH));
+                    break;
+                case SOUTH:
+                    theirBodyParts[0] = (otherCar.getBoundingBox(Direction.NORTH));
+                    theirBodyParts[1] = (otherCar.getBoundingBox(Direction.EAST));
+                    theirBodyParts[2] = (otherCar.getBoundingBox(Direction.WEST));
+                    break;
+                case EAST:
+                    theirBodyParts[0] = (otherCar.getBoundingBox(Direction.NORTH));
+                    theirBodyParts[1] = (otherCar.getBoundingBox(Direction.WEST));
+                    theirBodyParts[2] = (otherCar.getBoundingBox(Direction.SOUTH));
+                    break;
+                case WEST:
+                    theirBodyParts[0] = (otherCar.getBoundingBox(Direction.NORTH));
+                    theirBodyParts[1] = (otherCar.getBoundingBox(Direction.EAST));
+                    theirBodyParts[2] = (otherCar.getBoundingBox(Direction.SOUTH));
+                    break;
+            }
+            for (Rectangle theirBody : theirBodyParts) {
+                if (mySensor.intersects(theirBody))
+                    return true;
+            }
+            return false;
+        }
+        return false;
+    }
+
+    public boolean checkBodyCollisionFromOther(Car otherCar) {
+        // only check cars from withing a 4 tile radius
+        if (distanceFromCar(otherCar) <= Settings.tileSize * 4) {
+            Rectangle otherSensor = otherCar.getBoundingBox(otherCar.getDirection());
+            Rectangle[] myBodyParts = new Rectangle[3];
+            // the cars body is all rectangles that are not the sensor
+            switch (this.getDirection()) {
+                case NORTH:
+                    myBodyParts[0] = (this.getBoundingBox(Direction.EAST));
+                    myBodyParts[1] = (this.getBoundingBox(Direction.WEST));
+                    myBodyParts[2] = (this.getBoundingBox(Direction.SOUTH));
+                    break;
+                case SOUTH:
+                    myBodyParts[0] = (this.getBoundingBox(Direction.NORTH));
+                    myBodyParts[1] = (this.getBoundingBox(Direction.EAST));
+                    myBodyParts[2] = (this.getBoundingBox(Direction.WEST));
+                    break;
+                case EAST:
+                    myBodyParts[0] = (this.getBoundingBox(Direction.NORTH));
+                    myBodyParts[1] = (this.getBoundingBox(Direction.WEST));
+                    myBodyParts[2] = (this.getBoundingBox(Direction.SOUTH));
+                    break;
+                case WEST:
+                    myBodyParts[0] = (this.getBoundingBox(Direction.NORTH));
+                    myBodyParts[1] = (this.getBoundingBox(Direction.EAST));
+                    myBodyParts[2] = (this.getBoundingBox(Direction.SOUTH));
+                    break;
+            }
+            for (Rectangle myBody : myBodyParts) {
+                if (otherSensor.intersects(myBody))
+                    return true;
+            }
+            return false;
+        }
+        return false;
+    }
+
+    public double distanceFromCar(Entity entity) {
+
+        int dX = this.x - entity.x;
+        int dY = this.y - entity.y;
+        return Math.sqrt((double) (dX * dX) + (double) (dY * dY));
+    }
+
+    public double distanceFromCar(Point p) {
+
+        int dX = this.x - p.x;
+        int dY = this.y - p.y;
+        return Math.sqrt((double) (dX * dX) + (double) (dY * dY));
+    }
+
     @Override
     public void update() {
 
@@ -188,4 +287,8 @@ public class Car extends Entity {
     public void setVelocity(int velocity) {
         this.velocity = velocity;
     }
+}
+
+enum SpawnType {
+    USER, SPAWNER;
 }

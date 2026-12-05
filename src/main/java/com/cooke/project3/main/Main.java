@@ -20,7 +20,7 @@ public class Main {
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setTitle("Main");
 
-        EntityCollection entities = new EntityCollection(15);
+        EntityCollection entities = new EntityCollection(30);
         EntityDespawner despawner = new EntityDespawner(entities);
 
         TileManager tileM = new TileManager();

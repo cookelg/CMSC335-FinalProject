@@ -10,7 +10,7 @@ public class CarSpawner implements Runnable {
     private final int y;
     private final EntityCollection entities;
     private long spawnRateMillis;
-    private static final long defaultRate = 5000;
+    private static final long defaultRate = 500;
 
     public CarSpawner(EntityCollection entities, Direction d, int x, int y, long spawnRateMillis) {
         this.entities = entities;
@@ -53,8 +53,14 @@ public class CarSpawner implements Runnable {
 
     @Override
     public void run() {
-        entities.putCar(new Car(this.x, this.y, this.direction));
-        System.out.printf("Car spawned at (%d, %d) moving %s\n", this.x, this.y, this.direction.toString());
+        for (int i = 0; i < 3; i++) {
+            try {
+                Thread.sleep(spawnRateMillis);
+                entities.putCar(new Car(this.x, this.y, this.direction));
+                System.out.printf("Car spawned at (%d, %d) moving %s\n", this.x, this.y, this.direction.toString());
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
     }
-
 }
