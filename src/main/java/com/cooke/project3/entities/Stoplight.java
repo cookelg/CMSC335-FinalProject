@@ -15,7 +15,7 @@ import com.cooke.project3.utils.SpriteState;
 
 public class Stoplight extends Entity {
     final long secToMilli = 1000;
-    final long greenTimer = 5 * secToMilli;
+    final long GREEN_TIMER = 5 * secToMilli;
     int yellowScale = 1;
     long yellowTimer = yellowScale * secToMilli;
     long offTimer = secToMilli / 6;
@@ -54,21 +54,37 @@ public class Stoplight extends Entity {
         loadBoundingBoxes();
     }
 
+    public Stoplight(int x, int y) {
+        this.x = x;
+        this.y = y;
+        this.direction = Direction.NORTH;
+        this.setState(SpriteState.ALL_RED);
+        this.verticalTrafficGreen = false;
+        this.verticalTrafficYellow = false;
+        this.verticalTrafficRed = false;
+        this.horizontalTrafficGreen = false;
+        this.horizontalTrafficYellow = false;
+        this.horizontalTrafficRed = true;
+        loadImages();
+        loadLights();
+        loadBoundingBoxes();
+    }
+
     public void loadImages() {
         try {
             BufferedImage[] nb = {
-                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_off_S.png")),
-                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_redLight_S.png")),
-                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_yellowLight_S.png")),
-                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_greenLight_S.png"))
-            };
-            super.loadImages(Direction.NORTH, nb);
-
-            BufferedImage[] sb = {
                     ImageIO.read(getClass().getResourceAsStream("/sprites/sl_off_N.png")),
                     ImageIO.read(getClass().getResourceAsStream("/sprites/sl_redLight_N.png")),
                     ImageIO.read(getClass().getResourceAsStream("/sprites/sl_yellowLight_N.png")),
                     ImageIO.read(getClass().getResourceAsStream("/sprites/sl_greenLight_N.png"))
+            };
+            super.loadImages(Direction.NORTH, nb);
+
+            BufferedImage[] sb = {
+                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_off_S.png")),
+                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_redLight_S.png")),
+                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_yellowLight_S.png")),
+                    ImageIO.read(getClass().getResourceAsStream("/sprites/sl_greenLight_S.png"))
             };
             super.loadImages(Direction.SOUTH, sb);
 
@@ -153,10 +169,10 @@ public class Stoplight extends Entity {
 
     public boolean checkCarCollision(Car car) {
         int limit = Settings.tileSize * 4;
-        boolean proximityB = car.distanceFromCar(this.bottomLightP) <= limit;
-        boolean proximityR = car.distanceFromCar(this.rightLightP) <= limit;
-        boolean proximityT = car.distanceFromCar(this.topLightP) <= limit;
-        boolean proximityL = car.distanceFromCar(this.leftLightP) <= limit;
+        boolean proximityB = car.distanceFromPoint(this.bottomLightP) <= limit;
+        boolean proximityR = car.distanceFromPoint(this.rightLightP) <= limit;
+        boolean proximityT = car.distanceFromPoint(this.topLightP) <= limit;
+        boolean proximityL = car.distanceFromPoint(this.leftLightP) <= limit;
         boolean closeEnough = proximityB || proximityR || proximityT || proximityL;
         if (closeEnough) {
             Direction carDirection = car.getDirection();
@@ -275,11 +291,11 @@ public class Stoplight extends Entity {
 
     @Override
     public void update() {
-        this.timer.addVirtualMillis(Settings.FRAME_TICK_MILLI);
+        this.timer.addGameTick(Settings.FRAME_TICK_NANO);
         this.currentStateTime += Settings.FRAME_TICK_MILLI;
         switch (this.getState()) {
             case V_TRAFFIC_GREEN:
-                if (this.currentStateTime >= this.greenTimer) {
+                if (this.currentStateTime >= this.GREEN_TIMER) {
                     this.setState(SpriteState.V_TRAFFIC_OFF);
                     currentStateTime = 0;
 
@@ -305,7 +321,7 @@ public class Stoplight extends Entity {
                 }
                 break;
             case H_TRAFFIC_GREEN:
-                if (this.currentStateTime >= this.greenTimer) {
+                if (this.currentStateTime >= this.GREEN_TIMER) {
                     this.setState(SpriteState.H_TRAFFIC_OFF);
                     currentStateTime = 0;
 
@@ -408,15 +424,6 @@ public class Stoplight extends Entity {
         g2.drawImage(images[1], rightLightP.x, rightLightP.y, Settings.tileSize, Settings.tileSize, null);
         g2.drawImage(images[2], topLightP.x, topLightP.y, Settings.tileSize, Settings.tileSize, null);
         g2.drawImage(images[3], leftLightP.x, leftLightP.y, Settings.tileSize, Settings.tileSize, null);
-        // g2.setColor(Color.RED);
-        // g2.draw(getBoundingBox(Direction.NORTH));
-        // g2.setColor(Color.BLUE);
-        // g2.draw(getBoundingBox(Direction.EAST));
-        // g2.setColor(Color.GREEN);
-        // g2.draw(getBoundingBox(Direction.WEST));
-        // g2.setColor(Color.YELLOW);
-        // g2.draw(getBoundingBox(Direction.SOUTH));
-
     }
 
 }

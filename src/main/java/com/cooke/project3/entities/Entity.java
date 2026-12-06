@@ -22,7 +22,6 @@ public abstract class Entity {
 
     public int x;
     public int y;
-    // TODO: refactor to private, get using getters/setters
     public Direction direction; // enum
     public SpriteState state;
 

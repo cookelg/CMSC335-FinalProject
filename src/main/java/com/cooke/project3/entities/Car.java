@@ -4,27 +4,40 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 
 import javax.imageio.ImageIO;
 
 import com.cooke.project3.main.Settings;
-import com.cooke.project3.panels.LivePanel;
 import com.cooke.project3.utils.Direction;
 import com.cooke.project3.utils.SpriteState;
 
 public class Car extends Entity {
+    public boolean beingChecked = false;
+
+    // precise car location for better velocity control
+    public static final double PIXELS_PER_METER = 6.29;
+    public static final double METERS_PER_PIXEL = 1 / 6.29;
+    public static final double MPH_CONVERSION = 0.047; // 10 * MPH_CONVERSION equates to 10 mi/h
+    public static final double KPH_CONVERSION = 0.03; // 10 * KPH_CONVERSION equates to 10 km/h
+    private Point2D carLocation;
+    private final double velocity;
+
+    private int frameCounter = 0; // used to calculate actual speed by studying distance traveled every 15 ticks
+    private double pixelsTravelled;
+    private double actualVelocity = 0;
+
+    private double totalPixelsTravelled = 0;
+
+    // bounding box rectangles
     public static final int BOUNDING_BOX_SIZE = Settings.tileSize / 4;
     private final Dimension bbDimension = new Dimension(BOUNDING_BOX_SIZE, BOUNDING_BOX_SIZE);
-    public boolean beingChecked = false;
-    private int velocity;
-
     Point bbNorthP = new Point();
     Point bbEastP = new Point();
     Point bbWestP = new Point();
     Point bbSouthP = new Point();
-
     Rectangle bbNorth = new Rectangle(bbDimension);
     Rectangle bbEast = new Rectangle(bbDimension);
     Rectangle bbWest = new Rectangle(bbDimension);
@@ -33,8 +46,20 @@ public class Car extends Entity {
     public Car(int x, int y, Direction direction) {
         this.x = x;
         this.y = y;
+        this.carLocation = new Point2D.Double((double) x, (double) y);
         this.direction = direction;
-        this.velocity = 1;
+        this.velocity = 25 * MPH_CONVERSION; // 25 mi/h default
+        this.state = SpriteState.MOVING;
+        loadImages();
+        updateBoundingBox();
+    }
+
+    public Car(int x, int y, Direction direction, int MPH) {
+        this.x = x;
+        this.y = y;
+        this.carLocation = new Point2D.Double((double) x, (double) y);
+        this.direction = direction;
+        this.velocity = MPH * MPH_CONVERSION; // 25 mi/h default
         this.state = SpriteState.MOVING;
         loadImages();
         updateBoundingBox();
@@ -68,7 +93,6 @@ public class Car extends Entity {
 
     }
 
-    // TODO: left off here, still matches Lights
     public void updateBoundingBox() {
         int spriteX = this.x;
         int spriteY = this.y;
@@ -213,7 +237,7 @@ public class Car extends Entity {
         return Math.sqrt((double) (dX * dX) + (double) (dY * dY));
     }
 
-    public double distanceFromCar(Point p) {
+    public double distanceFromPoint(Point p) {
 
         int dX = this.x - p.x;
         int dY = this.y - p.y;
@@ -224,40 +248,52 @@ public class Car extends Entity {
     public void update() {
 
         // increment timers
-        this.timer.addVirtualMillis(LivePanel.FRAME_TICK_MILLI);
+        this.timer.addGameTick(Settings.FRAME_TICK_NANO);
+        double preciseX = carLocation.getX();
+        double preciseY = carLocation.getY();
 
         if (this.getState() == SpriteState.MOVING) {
+            this.pixelsTravelled += this.velocity;
+            this.totalPixelsTravelled += this.velocity;
             switch (this.direction) {
                 case NORTH:
-                    if (this.y >= 0)
-                        this.y -= this.velocity;
-                    else {
+                    if (this.y >= 0) {
+                        preciseY -= this.velocity;
+                        this.y = (int) preciseY;
+                    } else {
                         this.state = SpriteState.AT_BOUNDARY;
                     }
-                    this.updateBoundingBox();
                     break;
                 case SOUTH:
-                    if (this.y < Settings.screenHeight - Settings.tileSize)
-                        this.y += this.velocity;
-                    else
+                    if (this.y < Settings.screenHeight - Settings.tileSize) {
+                        preciseY += this.velocity;
+                        this.y = (int) preciseY;
+                    } else
                         this.state = SpriteState.AT_BOUNDARY;
-                    this.updateBoundingBox();
                     break;
                 case EAST:
-                    if (this.x < Settings.screenWidth - Settings.tileSize)
-                        this.x += this.velocity;
-                    else
+                    if (this.x < Settings.screenWidth - Settings.tileSize) {
+                        preciseX += this.velocity;
+                        this.x = (int) preciseX;
+                    } else
                         this.state = SpriteState.AT_BOUNDARY;
-                    this.updateBoundingBox();
                     break;
                 case WEST:
-                    if (this.x >= 0)
-                        this.x -= this.velocity;
-                    else
+                    if (this.x >= 0) {
+                        preciseX -= this.velocity;
+                        this.x = (int) preciseX;
+                    } else
                         this.state = SpriteState.AT_BOUNDARY;
-                    this.updateBoundingBox();
                     break;
             }
+            this.carLocation.setLocation(preciseX, preciseY);
+            this.updateBoundingBox();
+        }
+        this.frameCounter++;
+        if (frameCounter >= 5) {
+            this.actualVelocity = pixelsTravelled / frameCounter;
+            this.frameCounter = 0;
+            this.pixelsTravelled = 0;
         }
     }
 
@@ -269,24 +305,27 @@ public class Car extends Entity {
         image = getImage(this.direction);
 
         g2.drawImage(image, this.x, this.y, Settings.tileSize, Settings.tileSize, null);
-        // g2.setColor(Color.RED);
-        // g2.draw(getBoundingBox(Direction.NORTH));
-        // g2.setColor(Color.BLUE);
-        // g2.draw(getBoundingBox(Direction.EAST));
-        // g2.setColor(Color.GREEN);
-        // g2.draw(getBoundingBox(Direction.WEST));
-        // g2.setColor(Color.YELLOW);
-        // g2.draw(getBoundingBox(Direction.SOUTH));
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Car: (%d, %d), live speed: %d MPH, distance: %.2f m, time driving: %s, Current State: %s",
+                this.x, this.y, getLiveMPH(), getMetersTravelled(), this.timer, this.getState());
+    }
+
+    public double getMetersTravelled() {
+        return this.totalPixelsTravelled * METERS_PER_PIXEL;
 
     }
 
-    public int getVelocity() {
+    public double getVelocity() {
         return this.velocity;
     }
 
-    public void setVelocity(int velocity) {
-        this.velocity = velocity;
+    public int getLiveMPH() {
+        return (int) Math.round(this.actualVelocity / MPH_CONVERSION);
     }
+
 }
 
 enum SpawnType {

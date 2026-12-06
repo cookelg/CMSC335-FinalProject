@@ -106,13 +106,68 @@ public class StatusPanel extends JPanel implements MouseListener {
         this.add(midPanel);
         this.add(bottomPanel);
 
-        loadIcons();
         loadTileDropper();
         loadEntitySpawner();
         loadControls();
+        loadInitialLights();
+        loadInitialSpawners();
     }
 
-    private void loadIcons() {
+    private void loadInitialLights() {
+        Point p1 = new Point(455, 183);
+        Point p2 = new Point(455, 376);
+        Point p3 = new Point(455, 568);
+        Point light1 = Settings.getTileUpperLeftCoord(p1);
+        Point light2 = Settings.getTileUpperLeftCoord(p2);
+        Point light3 = Settings.getTileUpperLeftCoord(p3);
+
+        taskScheduler.schedule(() -> {
+            entities.spawnStoplight(light1.x, light1.y, Direction.NORTH);
+        }, 0, TimeUnit.SECONDS);
+
+        taskScheduler.schedule(() -> {
+            entities.spawnStoplight(light2.x, light2.y, Direction.NORTH);
+        }, 0, TimeUnit.SECONDS);
+
+        taskScheduler.schedule(() -> {
+            entities.spawnStoplight(light3.x, light3.y, Direction.NORTH);
+        }, 0, TimeUnit.SECONDS);
+
+    }
+
+    private void loadInitialSpawners() {
+        Point n = new Point(445, 2);
+        Point s = new Point(468, 760);
+        Point w1 = new Point(Settings.tileSize, Settings.tileSize * 12);
+        Point w2 = new Point(Settings.tileSize, Settings.tileSize * 24);
+        Point w3 = new Point(Settings.tileSize, Settings.tileSize * 36);
+        // Point spawner4 = new Point();
+        // Point spawner5 = new Point();
+        // Point spawner6 = new Point();
+        // Point spawner7 = new Point();
+        // Point spawner8 = new Point();
+        Point north = Settings.getTileUpperLeftCoord(n);
+        Point south = Settings.getTileUpperLeftCoord(s);
+
+        CarSpawner csN = new CarSpawner(entities, Direction.SOUTH, north.x, north.y);
+        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csN, 2, 15, TimeUnit.SECONDS));
+        carSpawnerCount++;
+
+        CarSpawner csS = new CarSpawner(entities, Direction.NORTH, south.x, south.y);
+        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csS, 3, 15, TimeUnit.SECONDS));
+        carSpawnerCount++;
+
+        CarSpawner csW1 = new CarSpawner(entities, Direction.EAST, w1.x, w1.y);
+        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csW1, 5, 15, TimeUnit.SECONDS));
+        carSpawnerCount++;
+
+        CarSpawner csW2 = new CarSpawner(entities, Direction.EAST, w2.x, w2.y);
+        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csW2, 5, 15, TimeUnit.SECONDS));
+        carSpawnerCount++;
+
+        CarSpawner csW3 = new CarSpawner(entities, Direction.EAST, w3.x, w3.y);
+        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csW3, 5, 15, TimeUnit.SECONDS));
+        carSpawnerCount++;
     }
 
     private void loadTileDropper() {

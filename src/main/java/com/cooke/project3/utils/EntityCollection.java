@@ -1,5 +1,6 @@
 package com.cooke.project3.utils;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.concurrent.locks.Condition;
@@ -8,6 +9,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import com.cooke.project3.entities.Car;
 import com.cooke.project3.entities.Entity;
 import com.cooke.project3.entities.Stoplight;
+import com.cooke.project3.main.Settings;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -239,7 +241,6 @@ public class EntityCollection {
             boolean userSpawnsCapped = userCarSpawns >= userSpawnCap;
             if (!entitiesCapped && !userSpawnsCapped) {
                 Car car = new Car(x, y, direction);
-                car.setVelocity(velocity);
                 car.userSpawned = true;
                 cars.add(car);
                 this.entityCount++;
@@ -370,6 +371,26 @@ public class EntityCollection {
         } finally {
             entitiesLock.unlock();
         }
+    }
+
+    public void drawCarInformation(Graphics2D g2) {
+        try {
+            entitiesLock.lock();
+            while (paused)
+                _needsUnPaused.await();
+            for (int i = 0; i < cars.size(); i++) {
+                String carInfo = cars.get(i).toString();
+                g2.setColor(Color.WHITE);
+                g2.drawString(carInfo, Settings.tileSize, Settings.tileSize + Settings.tileSize * i);
+            }
+            if (entitiesLock.hasWaiters(_needsUnPaused))
+                _needsUnPaused.signal();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        } finally {
+            entitiesLock.unlock();
+        }
+
     }
 
     public String getSpawnCounts() {

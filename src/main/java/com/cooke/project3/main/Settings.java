@@ -3,13 +3,11 @@ package com.cooke.project3.main;
 import java.awt.Point;
 
 public class Settings {
-    // TODO: refactor everywhere else
-    //
     // Frame rate / time settings
     public static final double FPS = 60; // do not change to zero
     public static final double FRAME_TICK = 1 / FPS; // seconds
-    public static final double FRAME_TICK_MILLI = 1000 * FRAME_TICK; // milli-seconds
-    public static final double FRAME_TICK_NANO = 1000000 * FRAME_TICK_MILLI; // milli-seconds
+    public static final double FRAME_TICK_MILLI = 1_000 * FRAME_TICK; // milli-seconds
+    public static final long FRAME_TICK_NANO = 1_000_000 * (long) FRAME_TICK_MILLI; // milli-seconds
 
     // Screen Settings
     public static final int origialTileSize = 16; // 16 x 16 pixels tile

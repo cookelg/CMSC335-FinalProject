@@ -1,31 +1,37 @@
 package com.cooke.project3.utils;
 
 public class EntityTimer {
-    private double millisAliveVirtual = 0;
+    public static final long NANOS_PER_SECOND = 1_000_000_000;
+    public static final long NANOS_PER_MILLI = 1_000_000;
+    public static final long MILLIS_PER_SECOND = 1_000;
+    private long nanosAlive = 0;
 
-    public void addVirtualMillis(double virtualMillis) {
-        millisAliveVirtual += virtualMillis;
+    public void addGameTick(long gameTickNanos) {
+        this.nanosAlive += gameTickNanos;
     }
 
-    public double getVirtualMillis() {
-        return millisAliveVirtual;
+    public long getNanosAlive() {
+        return this.nanosAlive;
     }
 
-    public double getVirtualSeconds() {
-        return millisAliveVirtual / 1000;
+    public long getMillis() {
+        return nanosAlive / NANOS_PER_MILLI;
     }
 
-    public int getVirtualMinutes() {
-        return (int) (getVirtualSeconds() / 60);
+    public double getSeconds() {
+        return getMillis() / (float) MILLIS_PER_SECOND;
     }
 
-    public double getRemainderVirtualSeconds() {
-        return getVirtualSeconds() % 60;
+    public int getMinutes() {
+        return (int) (getSeconds() / 60);
+    }
+
+    public double getRemainderSeconds() {
+        return getSeconds() % 60;
     }
 
     @Override
     public String toString() {
-        return String.format("time on screen: %2d:%.4f",
-                getVirtualMinutes(), getRemainderVirtualSeconds());
+        return String.format("%2d:%05.2f", getMinutes(), getRemainderSeconds());
     }
 }

@@ -53,11 +53,14 @@ public class CarSpawner implements Runnable {
 
     @Override
     public void run() {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 2; i++) {
             try {
-                Thread.sleep(spawnRateMillis);
-                entities.putCar(new Car(this.x, this.y, this.direction));
-                System.out.printf("Car spawned at (%d, %d) moving %s\n", this.x, this.y, this.direction.toString());
+                int randomInterval = (int) (Math.random() * 10) + 1;
+                int randomSpeed = (int) (Math.random() * 11) + 25; // random number between 25 and 35 mph
+                Thread.sleep(spawnRateMillis * randomInterval);
+                entities.putCar(new Car(this.x, this.y, this.direction, randomSpeed));
+                System.out.printf("Car spawned at (%d, %d) moving %s at %d mph\n", this.x, this.y,
+                        this.direction.toString(), randomSpeed);
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
