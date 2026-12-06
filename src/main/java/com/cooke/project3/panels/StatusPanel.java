@@ -91,6 +91,7 @@ public class StatusPanel extends JPanel implements MouseListener {
     private ScheduledFuture<?>[] defaultSpawnerTasksWB = new ScheduledFuture[3];
 
     private final Map<Direction, CarSpawner[]> defaultCarSpawners = new EnumMap<>(Direction.class);
+    // TODO: implement this
     CarSpawner[] defaultSpawnersNB;
     // Control Buttons
     private final JPanel bottomPanel = new JPanel(new GridLayout(3, 2));
@@ -130,6 +131,7 @@ public class StatusPanel extends JPanel implements MouseListener {
         loadEntitySpawner();
         loadControls();
         loadInitialLights();
+        // TODO: and this, also add a pause/start button / functionality
         loadDefaultSpawnersOnStartup();
     }
 
