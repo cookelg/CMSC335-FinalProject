@@ -11,7 +11,9 @@ import java.awt.event.MouseListener;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.Enumeration;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
@@ -35,6 +37,12 @@ import com.cooke.project3.utils.Direction;
 import com.cooke.project3.utils.EntityCollection;
 
 public class StatusPanel extends JPanel implements MouseListener {
+    private final EntityCollection entities;
+    private final TileManager tileM;
+    private final LivePanel lp;
+
+    ScheduledExecutorService taskScheduler;
+    ExecutorService gameLoopScheduler;
 
     // Tile Dropper
     private final JPanel topPanel = new JPanel(new GridLayout(4, 2));
@@ -66,6 +74,24 @@ public class StatusPanel extends JPanel implements MouseListener {
     private boolean placeCarSpawnMode = false;
     private ArrayList<ScheduledFuture<?>> carSpawnThreads = new ArrayList<>();
 
+    // default Spawners
+    private final Point southboundP = new Point(Settings.tileSize * 28, Settings.tileSize);
+    private final Point northboundP = new Point(Settings.tileSize * 30, Settings.screenHeight - Settings.tileSize);
+    private final Point eastboundP1 = new Point(Settings.tileSize, Settings.tileSize * 12);
+    private final Point eastboundP2 = new Point(Settings.tileSize, Settings.tileSize * 24);
+    private final Point eastboundP3 = new Point(Settings.tileSize, Settings.tileSize * 36);
+    private final Point westboundP1 = new Point(Settings.screenWidth - Settings.tileSize, Settings.tileSize * 10);
+    private final Point westboundP2 = new Point(Settings.screenWidth - Settings.tileSize, Settings.tileSize * 22);
+    private final Point westboundP3 = new Point(Settings.screenWidth - Settings.tileSize, Settings.tileSize * 34);
+
+    private final Map<Direction, ScheduledFuture<?>[]> defaultCarSpawnerTasks = new EnumMap<>(Direction.class);
+    private ScheduledFuture<?>[] defaultSpawnerTasksNB = new ScheduledFuture[1];
+    private ScheduledFuture<?>[] defaultSpawnerTasksSB = new ScheduledFuture[1];
+    private ScheduledFuture<?>[] defaultSpawnerTasksEB = new ScheduledFuture[3];
+    private ScheduledFuture<?>[] defaultSpawnerTasksWB = new ScheduledFuture[3];
+
+    private final Map<Direction, CarSpawner[]> defaultCarSpawners = new EnumMap<>(Direction.class);
+    CarSpawner[] defaultSpawnersNB;
     // Control Buttons
     private final JPanel bottomPanel = new JPanel(new GridLayout(3, 2));
     JButton killAllCars = new JButton("Kill All Cars");
@@ -80,13 +106,7 @@ public class StatusPanel extends JPanel implements MouseListener {
     boolean paused = false;
 
     int carSpawnerCount = 0;
-
-    private final EntityCollection entities;
-    private final TileManager tileM;
-    private final LivePanel lp;
-
-    ScheduledExecutorService taskScheduler;
-    ExecutorService gameLoopScheduler;
+    final int carSpawnCap = 6;
 
     public StatusPanel(LivePanel lp, EntityCollection entities, TileManager tileM,
             ScheduledExecutorService taskScheduler, ExecutorService gameLoopScheduler, Future<?> gameLoop) {
@@ -110,7 +130,60 @@ public class StatusPanel extends JPanel implements MouseListener {
         loadEntitySpawner();
         loadControls();
         loadInitialLights();
-        loadInitialSpawners();
+        loadDefaultSpawnersOnStartup();
+    }
+
+    private void loadDefaultSpawnersOnStartup() {
+        CarSpawner[] defaultSpawnersNB = {
+                new CarSpawner(entities, Direction.NORTH, northboundP.x, northboundP.y) };
+        CarSpawner[] defaultSpawnersSB = {
+                new CarSpawner(entities, Direction.SOUTH, southboundP.x, southboundP.y) };
+        CarSpawner[] defaultSpawnersEB = {
+                new CarSpawner(entities, Direction.EAST, eastboundP1.x, eastboundP1.y),
+                new CarSpawner(entities, Direction.EAST, eastboundP2.x, eastboundP2.y),
+                new CarSpawner(entities, Direction.EAST, eastboundP3.x, eastboundP3.y)
+        };
+        CarSpawner[] defaultSpawnersWB = {
+                new CarSpawner(entities, Direction.WEST, westboundP1.x, westboundP1.y),
+                new CarSpawner(entities, Direction.WEST, westboundP2.x, westboundP2.y),
+                new CarSpawner(entities, Direction.WEST, westboundP3.x, westboundP3.y)
+        };
+
+        CarSpawner csN = new CarSpawner(entities, Direction.NORTH, northboundP.x, northboundP.y);
+        defaultSpawnersNB[0] = taskScheduler.scheduleWithFixedDelay(csN, 2, 15, TimeUnit.SECONDS);
+        defaultCarSpawners.put(Direction.NORTH, defaultSpawnersNB);
+
+        CarSpawner csS = new CarSpawner(entities, Direction.SOUTH, southboundP.x, southboundP.y);
+        defaultSpawnersSB[0] = taskScheduler.scheduleWithFixedDelay(csN, 2, 15, TimeUnit.SECONDS);
+        defaultCarSpawners.put(Direction.NORTH, defaultSpawnersNB);
+
+        CarSpawner csS = new CarSpawner(entities, Direction.SOUTH, south.x, south.y);
+        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csS, 3, 15, TimeUnit.SECONDS));
+        carSpawnerCount++;
+
+        CarSpawner csW1 = new CarSpawner(entities, Direction.EAST, w1.x, w1.y);
+        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csW1, 5, 15, TimeUnit.SECONDS));
+        carSpawnerCount++;
+
+        CarSpawner csW2 = new CarSpawner(entities, Direction.EAST, w2.x, w2.y);
+        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csW2, 5, 15, TimeUnit.SECONDS));
+        carSpawnerCount++;
+
+        CarSpawner csW3 = new CarSpawner(entities, Direction.EAST, w3.x, w3.y);
+        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csW3, 5, 15, TimeUnit.SECONDS));
+        carSpawnerCount++;
+
+        CarSpawner csE1 = new CarSpawner(entities, Direction.WEST, e1.x, e1.y);
+        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csE1, 5, 15, TimeUnit.SECONDS));
+        carSpawnerCount++;
+
+        CarSpawner csE2 = new CarSpawner(entities, Direction.WEST, e2.x, e2.y);
+        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csE2, 5, 15, TimeUnit.SECONDS));
+        carSpawnerCount++;
+
+        CarSpawner csE3 = new CarSpawner(entities, Direction.WEST, e3.x, e3.y);
+        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csE3, 5, 15, TimeUnit.SECONDS));
+        carSpawnerCount++;
     }
 
     private void loadInitialLights() {
@@ -133,41 +206,6 @@ public class StatusPanel extends JPanel implements MouseListener {
             entities.spawnStoplight(light3.x, light3.y, Direction.NORTH);
         }, 0, TimeUnit.SECONDS);
 
-    }
-
-    private void loadInitialSpawners() {
-        Point n = new Point(445, 2);
-        Point s = new Point(468, 760);
-        Point w1 = new Point(Settings.tileSize, Settings.tileSize * 12);
-        Point w2 = new Point(Settings.tileSize, Settings.tileSize * 24);
-        Point w3 = new Point(Settings.tileSize, Settings.tileSize * 36);
-        // Point spawner4 = new Point();
-        // Point spawner5 = new Point();
-        // Point spawner6 = new Point();
-        // Point spawner7 = new Point();
-        // Point spawner8 = new Point();
-        Point north = Settings.getTileUpperLeftCoord(n);
-        Point south = Settings.getTileUpperLeftCoord(s);
-
-        CarSpawner csN = new CarSpawner(entities, Direction.SOUTH, north.x, north.y);
-        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csN, 2, 15, TimeUnit.SECONDS));
-        carSpawnerCount++;
-
-        CarSpawner csS = new CarSpawner(entities, Direction.NORTH, south.x, south.y);
-        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csS, 3, 15, TimeUnit.SECONDS));
-        carSpawnerCount++;
-
-        CarSpawner csW1 = new CarSpawner(entities, Direction.EAST, w1.x, w1.y);
-        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csW1, 5, 15, TimeUnit.SECONDS));
-        carSpawnerCount++;
-
-        CarSpawner csW2 = new CarSpawner(entities, Direction.EAST, w2.x, w2.y);
-        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csW2, 5, 15, TimeUnit.SECONDS));
-        carSpawnerCount++;
-
-        CarSpawner csW3 = new CarSpawner(entities, Direction.EAST, w3.x, w3.y);
-        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csW3, 5, 15, TimeUnit.SECONDS));
-        carSpawnerCount++;
     }
 
     private void loadTileDropper() {
@@ -330,7 +368,6 @@ public class StatusPanel extends JPanel implements MouseListener {
         });
 
         this.bottomPanel.add(btnPlayPause);
-
     }
 
     @Override
@@ -354,7 +391,7 @@ public class StatusPanel extends JPanel implements MouseListener {
             }, 0, TimeUnit.SECONDS);
         }
         if (this.placeCarSpawnMode) {
-            if (carSpawnerCount < Settings.SPAWNER_CAP) {
+            if (carSpawnerCount < this.carSpawnCap) {
                 CarSpawner cs = new CarSpawner(entities, spawnDirection, p.x, p.y);
                 ScheduledFuture<?> sf = taskScheduler.scheduleWithFixedDelay(cs, 0, 10, TimeUnit.SECONDS);
                 carSpawnThreads.add(sf);
