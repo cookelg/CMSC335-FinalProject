@@ -62,7 +62,7 @@ public class StatusPanel extends JPanel implements MouseListener {
     private final ButtonGroup spawnGroup = new ButtonGroup();
     JToggleButton tBtnSpawnCar = new JToggleButton("Spawn Cars");
     JToggleButton tBtnSpawnStopLight = new JToggleButton("Spawn Stoplights");
-    JToggleButton tBtPlaceCarSpawner = new JToggleButton("Place Car Spawner");
+    JToggleButton tBtPlaceCarSpawner = new JToggleButton("Stop Spawners");
     Direction spawnDirection = Direction.NORTH;
     ActionListener directionListener = e -> {
         JRadioButton selected = (JRadioButton) e.getSource();
@@ -75,24 +75,25 @@ public class StatusPanel extends JPanel implements MouseListener {
     private ArrayList<ScheduledFuture<?>> carSpawnThreads = new ArrayList<>();
 
     // default Spawners
-    private final Point southboundP = new Point(Settings.tileSize * 28, Settings.tileSize);
-    private final Point northboundP = new Point(Settings.tileSize * 30, Settings.screenHeight - Settings.tileSize);
+    private final Point southboundP = new Point(Settings.tileSize * 27, Settings.tileSize);
+    private final Point northboundP = new Point(Settings.tileSize * 29, Settings.screenHeight - Settings.tileSize);
+    // top
     private final Point eastboundP1 = new Point(Settings.tileSize, Settings.tileSize * 12);
-    private final Point eastboundP2 = new Point(Settings.tileSize, Settings.tileSize * 24);
-    private final Point eastboundP3 = new Point(Settings.tileSize, Settings.tileSize * 36);
     private final Point westboundP1 = new Point(Settings.screenWidth - Settings.tileSize, Settings.tileSize * 10);
+    // mid
+    private final Point eastboundP2 = new Point(Settings.tileSize, Settings.tileSize * 24);
     private final Point westboundP2 = new Point(Settings.screenWidth - Settings.tileSize, Settings.tileSize * 22);
+    // bottom
+    private final Point eastboundP3 = new Point(Settings.tileSize, Settings.tileSize * 36);
     private final Point westboundP3 = new Point(Settings.screenWidth - Settings.tileSize, Settings.tileSize * 34);
 
     private final Map<Direction, ScheduledFuture<?>[]> defaultCarSpawnerTasks = new EnumMap<>(Direction.class);
-    private ScheduledFuture<?>[] defaultSpawnerTasksNB = new ScheduledFuture[1];
-    private ScheduledFuture<?>[] defaultSpawnerTasksSB = new ScheduledFuture[1];
-    private ScheduledFuture<?>[] defaultSpawnerTasksEB = new ScheduledFuture[3];
-    private ScheduledFuture<?>[] defaultSpawnerTasksWB = new ScheduledFuture[3];
-
     private final Map<Direction, CarSpawner[]> defaultCarSpawners = new EnumMap<>(Direction.class);
-    // TODO: implement this
     CarSpawner[] defaultSpawnersNB;
+    CarSpawner[] defaultSpawnersSB;
+    CarSpawner[] defaultSpawnersEB;
+    CarSpawner[] defaultSpawnersWB;
+    boolean defaultSpawnersPaused;
     // Control Buttons
     private final JPanel bottomPanel = new JPanel(new GridLayout(3, 2));
     JButton killAllCars = new JButton("Kill All Cars");
@@ -133,59 +134,54 @@ public class StatusPanel extends JPanel implements MouseListener {
         loadInitialLights();
         // TODO: and this, also add a pause/start button / functionality
         loadDefaultSpawnersOnStartup();
+        startDefaultSpawners();
     }
 
     private void loadDefaultSpawnersOnStartup() {
-        CarSpawner[] defaultSpawnersNB = {
-                new CarSpawner(entities, Direction.NORTH, northboundP.x, northboundP.y) };
-        CarSpawner[] defaultSpawnersSB = {
-                new CarSpawner(entities, Direction.SOUTH, southboundP.x, southboundP.y) };
-        CarSpawner[] defaultSpawnersEB = {
-                new CarSpawner(entities, Direction.EAST, eastboundP1.x, eastboundP1.y),
-                new CarSpawner(entities, Direction.EAST, eastboundP2.x, eastboundP2.y),
-                new CarSpawner(entities, Direction.EAST, eastboundP3.x, eastboundP3.y)
+        defaultSpawnersNB = new CarSpawner[] {
+                new CarSpawner(entities, Direction.NORTH, northboundP) };
+        defaultSpawnersSB = new CarSpawner[] {
+                new CarSpawner(entities, Direction.SOUTH, southboundP) };
+        defaultSpawnersEB = new CarSpawner[] {
+                new CarSpawner(entities, Direction.EAST, eastboundP1),
+                new CarSpawner(entities, Direction.EAST, eastboundP2),
+                new CarSpawner(entities, Direction.EAST, eastboundP3)
         };
-        CarSpawner[] defaultSpawnersWB = {
-                new CarSpawner(entities, Direction.WEST, westboundP1.x, westboundP1.y),
-                new CarSpawner(entities, Direction.WEST, westboundP2.x, westboundP2.y),
-                new CarSpawner(entities, Direction.WEST, westboundP3.x, westboundP3.y)
+        defaultSpawnersWB = new CarSpawner[] {
+                new CarSpawner(entities, Direction.WEST, westboundP1),
+                new CarSpawner(entities, Direction.WEST, westboundP2),
+                new CarSpawner(entities, Direction.WEST, westboundP3)
         };
 
-        CarSpawner csN = new CarSpawner(entities, Direction.NORTH, northboundP.x, northboundP.y);
-        defaultSpawnersNB[0] = taskScheduler.scheduleWithFixedDelay(csN, 2, 15, TimeUnit.SECONDS);
         defaultCarSpawners.put(Direction.NORTH, defaultSpawnersNB);
+        defaultCarSpawners.put(Direction.SOUTH, defaultSpawnersSB);
+        defaultCarSpawners.put(Direction.EAST, defaultSpawnersEB);
+        defaultCarSpawners.put(Direction.WEST, defaultSpawnersWB);
+    }
 
-        CarSpawner csS = new CarSpawner(entities, Direction.SOUTH, southboundP.x, southboundP.y);
-        defaultSpawnersSB[0] = taskScheduler.scheduleWithFixedDelay(csN, 2, 15, TimeUnit.SECONDS);
-        defaultCarSpawners.put(Direction.NORTH, defaultSpawnersNB);
+    public void startDefaultSpawners() {
 
-        CarSpawner csS = new CarSpawner(entities, Direction.SOUTH, south.x, south.y);
-        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csS, 3, 15, TimeUnit.SECONDS));
-        carSpawnerCount++;
+        for (Direction d : defaultCarSpawners.keySet()) {
+            int arrLength = defaultCarSpawners.get(d).length;
+            ScheduledFuture<?>[] spawnerTaskArr = new ScheduledFuture[arrLength];
+            for (int i = 0; i < arrLength; i++) {
+                spawnerTaskArr[i] = taskScheduler.scheduleWithFixedDelay(defaultCarSpawners.get(d)[i], 2, 10,
+                        TimeUnit.SECONDS);
+            }
+            defaultCarSpawnerTasks.put(d, spawnerTaskArr);
+        }
+        defaultSpawnersPaused = false;
+    }
 
-        CarSpawner csW1 = new CarSpawner(entities, Direction.EAST, w1.x, w1.y);
-        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csW1, 5, 15, TimeUnit.SECONDS));
-        carSpawnerCount++;
+    public void stopDefaultSpawners() {
 
-        CarSpawner csW2 = new CarSpawner(entities, Direction.EAST, w2.x, w2.y);
-        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csW2, 5, 15, TimeUnit.SECONDS));
-        carSpawnerCount++;
-
-        CarSpawner csW3 = new CarSpawner(entities, Direction.EAST, w3.x, w3.y);
-        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csW3, 5, 15, TimeUnit.SECONDS));
-        carSpawnerCount++;
-
-        CarSpawner csE1 = new CarSpawner(entities, Direction.WEST, e1.x, e1.y);
-        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csE1, 5, 15, TimeUnit.SECONDS));
-        carSpawnerCount++;
-
-        CarSpawner csE2 = new CarSpawner(entities, Direction.WEST, e2.x, e2.y);
-        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csE2, 5, 15, TimeUnit.SECONDS));
-        carSpawnerCount++;
-
-        CarSpawner csE3 = new CarSpawner(entities, Direction.WEST, e3.x, e3.y);
-        carSpawnThreads.add(taskScheduler.scheduleWithFixedDelay(csE3, 5, 15, TimeUnit.SECONDS));
-        carSpawnerCount++;
+        for (Direction d : defaultCarSpawnerTasks.keySet()) {
+            for (ScheduledFuture<?> task : defaultCarSpawnerTasks.get(d)) {
+                task.cancel(true);
+            }
+            defaultCarSpawnerTasks.remove(d);
+        }
+        defaultSpawnersPaused = true;
     }
 
     private void loadInitialLights() {
@@ -251,8 +247,6 @@ public class StatusPanel extends JPanel implements MouseListener {
                     tBtnSpawnStopLight.doClick();
                 if (tBtnTiles.isSelected())
                     tBtnTiles.doClick();
-                if (tBtPlaceCarSpawner.isSelected())
-                    tBtPlaceCarSpawner.doClick();
                 carSpawnMode = true;
             } else {
                 tBtnSpawnCar.setText("Spawn Cars");
@@ -268,8 +262,6 @@ public class StatusPanel extends JPanel implements MouseListener {
                     tBtnSpawnCar.doClick();
                 if (tBtnTiles.isSelected())
                     tBtnTiles.doClick();
-                if (tBtPlaceCarSpawner.isSelected())
-                    tBtPlaceCarSpawner.doClick();
                 stoplightSpawnMode = true;
             } else {
                 tBtnSpawnStopLight.setText("Spawn Stoplights");
@@ -280,17 +272,11 @@ public class StatusPanel extends JPanel implements MouseListener {
         this.midPanel.add(tBtPlaceCarSpawner);
         tBtPlaceCarSpawner.addItemListener(e -> {
             if (e.getStateChange() == ItemEvent.SELECTED) {
-                tBtPlaceCarSpawner.setText("Deactivate Car Spawn Placement");
-                if (tBtnSpawnCar.isSelected())
-                    tBtnSpawnCar.doClick();
-                if (tBtnTiles.isSelected())
-                    tBtnTiles.doClick();
-                if (tBtnSpawnStopLight.isSelected())
-                    tBtnSpawnStopLight.doClick();
-                placeCarSpawnMode = true;
+                tBtPlaceCarSpawner.setText("Start Spawners");
+                this.stopDefaultSpawners();
             } else {
-                tBtPlaceCarSpawner.setText("Place Car Spawner");
-                placeCarSpawnMode = false;
+                tBtPlaceCarSpawner.setText("Stop Spawners");
+                this.startDefaultSpawners();
             }
         });
 

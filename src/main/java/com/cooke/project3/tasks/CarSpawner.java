@@ -1,5 +1,7 @@
 package com.cooke.project3.tasks;
 
+import java.awt.Point;
+
 import com.cooke.project3.entities.Car;
 import com.cooke.project3.utils.Direction;
 import com.cooke.project3.utils.EntityCollection;
@@ -43,6 +45,10 @@ public class CarSpawner implements Runnable {
         this(entities, d, x, y, defaultRate);
     }
 
+    public CarSpawner(EntityCollection entities, Direction d, Point p) {
+        this(entities, d, p.x, p.y, defaultRate);
+    }
+
     public void setSpawnRate(int spawnRate) {
         this.spawnRateMillis = spawnRate;
     }
@@ -53,17 +59,17 @@ public class CarSpawner implements Runnable {
 
     @Override
     public void run() {
-        for (int i = 0; i < 2; i++) {
-            try {
-                int randomInterval = (int) (Math.random() * 10) + 1;
+        try {
+            for (int i = 0; i < 2; i++) {
+                int randomInterval = (int) ((Math.random() * 6) + 2 * spawnRateMillis);
                 int randomSpeed = (int) (Math.random() * 11) + 25; // random number between 25 and 35 mph
-                Thread.sleep(spawnRateMillis * randomInterval);
+                Thread.sleep(spawnRateMillis + randomInterval);
                 entities.putCar(new Car(this.x, this.y, this.direction, randomSpeed));
                 System.out.printf("Car spawned at (%d, %d) moving %s at %d mph\n", this.x, this.y,
                         this.direction.toString(), randomSpeed);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
             }
+        } catch (InterruptedException e) {
+            e.printStackTrace();
         }
     }
 }
