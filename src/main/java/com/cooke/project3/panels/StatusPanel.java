@@ -10,7 +10,6 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Enumeration;
 import java.util.Map;
@@ -71,8 +70,6 @@ public class StatusPanel extends JPanel implements MouseListener {
     };
     private boolean carSpawnMode = false;
     private boolean stoplightSpawnMode = false;
-    private boolean placeCarSpawnMode = false;
-    private ArrayList<ScheduledFuture<?>> carSpawnThreads = new ArrayList<>();
 
     // default Spawners
     private final Point southboundP = new Point(Settings.tileSize * 27, Settings.tileSize);
@@ -97,7 +94,6 @@ public class StatusPanel extends JPanel implements MouseListener {
     // Control Buttons
     private final JPanel bottomPanel = new JPanel(new GridLayout(3, 2));
     JButton killAllCars = new JButton("Kill All Cars");
-    JButton killAllSpawners = new JButton("Kill All Spawners");
     JButton killAllStopLights = new JButton("Kill All StopLights");
     JButton saveMap = new JButton("Save Map");
 
@@ -106,9 +102,6 @@ public class StatusPanel extends JPanel implements MouseListener {
     JToggleButton btnPlayPause = new JToggleButton();
     Future<?> gameLoop;
     boolean paused = false;
-
-    int carSpawnerCount = 0;
-    final int carSpawnCap = 6;
 
     public StatusPanel(LivePanel lp, EntityCollection entities, TileManager tileM,
             ScheduledExecutorService taskScheduler, ExecutorService gameLoopScheduler, Future<?> gameLoop) {
@@ -300,7 +293,7 @@ public class StatusPanel extends JPanel implements MouseListener {
             BufferedImage imgPause = ImageIO.read(getClass().getResourceAsStream("/icons/pause.png"));
             play = new ImageIcon(imgPlay);
             pause = new ImageIcon(imgPause);
-            btnPlayPause.setIcon(play);
+            btnPlayPause.setIcon(pause);
         } catch (IOException e) {
             System.out.println("FileNotFound");
             e.printStackTrace();
@@ -309,7 +302,7 @@ public class StatusPanel extends JPanel implements MouseListener {
         btnPlayPause.addItemListener(e -> {
             if (e.getStateChange() == ItemEvent.SELECTED) {
                 if (!paused) {
-                    btnPlayPause.setIcon(pause);
+                    btnPlayPause.setIcon(play);
                     paused = true;
                     taskScheduler.schedule(() -> {
                         gameLoop.cancel(true);
@@ -319,7 +312,7 @@ public class StatusPanel extends JPanel implements MouseListener {
             } else {
                 if (paused) {
                     paused = false;
-                    btnPlayPause.setIcon(play);
+                    btnPlayPause.setIcon(pause);
                     taskScheduler.schedule(() -> {
                         entities.togglePause();
                         gameLoop = gameLoopScheduler.submit(lp);
@@ -333,14 +326,6 @@ public class StatusPanel extends JPanel implements MouseListener {
             taskScheduler.schedule(() -> {
                 entities.killAllCars();
             }, 0, TimeUnit.SECONDS);
-        });
-
-        this.bottomPanel.add(killAllSpawners);
-        killAllSpawners.addActionListener(e -> {
-            for (ScheduledFuture<?> sf : carSpawnThreads)
-                sf.cancel(true);
-            carSpawnThreads.clear();
-            carSpawnerCount = 0;
         });
 
         this.bottomPanel.add(killAllStopLights);
@@ -377,14 +362,6 @@ public class StatusPanel extends JPanel implements MouseListener {
             taskScheduler.schedule(() -> {
                 entities.spawnStoplight(p.x, p.y, spawnDirection);
             }, 0, TimeUnit.SECONDS);
-        }
-        if (this.placeCarSpawnMode) {
-            if (carSpawnerCount < this.carSpawnCap) {
-                CarSpawner cs = new CarSpawner(entities, spawnDirection, p.x, p.y);
-                ScheduledFuture<?> sf = taskScheduler.scheduleWithFixedDelay(cs, 0, 10, TimeUnit.SECONDS);
-                carSpawnThreads.add(sf);
-                carSpawnerCount++;
-            }
         }
     }
 
