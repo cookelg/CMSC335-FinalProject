@@ -1,5 +1,99 @@
 # CMSC335-FinalProject
 
+A traffic simulation with a Java Swing interface. Cars drive along a road map and through intersections whose traffic lights change on a timer. Each car's position, speed, distance travelled, and driving time are shown live. You can pause the simulation and add cars, intersections, and road tiles while it runs.
+
+## User Guide
+
+### Requirements
+
+- **Java Development Kit (JDK) 17 or newer.** Check with `java -version`.
+- **Apache Maven 3.** Check with `mvn -v`. Maven downloads everything else the project needs the first time you build it, so the first build needs an internet connection.
+
+### Installation
+
+Clone the repository (or download and unzip it) and open a terminal in the project folder:
+
+```bash
+git clone https://github.com/cookelg/CMSC335-FinalProject.git
+cd CMSC335-FinalProject
+```
+
+### Running the application
+
+Run all commands from the project folder.
+
+**Option 1: run with Maven**
+
+```bash
+mvn compile exec:java
+```
+
+**Option 2: build and run the jar**
+
+```bash
+mvn package
+java -jar target/CMSC335-FinalProject-1.0-SNAPSHOT.jar
+```
+
+The jar contains all of the images and the road map, so after it is built it can be copied and run anywhere Java 17+ is installed.
+
+To run the tests on their own, use `mvn test`. To quit the application, close the window.
+
+### The window
+
+The window is split into two parts:
+
+- **Road view (left).** Shows the road map, the cars, and the traffic lights. The top-left corner lists every car on screen with its X, Y position (in pixels), live speed (mph), distance travelled (metres), time spent driving, and current state (`MOVING`, `STOPPED_FOR_LIGHT`, `STOPPED_FOR_CAR`, or `AT_BOUNDARY`).
+- **Control panel (right).** Three groups of buttons, described below.
+
+The divider between the two parts can be dragged to resize them.
+
+### What happens at startup
+
+- Three intersections with traffic lights are placed on the vertical road.
+- Car spawners start 2 seconds after launch, then run every 10 seconds. There is 1 northbound spawner, 1 southbound spawner, and 3 each for eastbound and westbound (one per horizontal road). Each run adds 2 cars, each with a random speed between 25 and 35 mph.
+- Each traffic light cycles green (5 s) → yellow (1 s) → red, with a 1-second all-red pause before the cross street turns green. The lights flicker off briefly when they change.
+- Cars stop instantly at a red light and go on green or yellow. Cars also stop when another car is directly in front of them.
+- Cars are removed when they reach the edge of the screen.
+
+The terminal also prints messages as cars are spawned and removed.
+
+### Controls
+
+**Tile dropper (top group)**
+
+| Control | What it does |
+| --- | --- |
+| **Drop Tiles** (toggle) | Turns tile mode on. While it is on, clicking the road view replaces the clicked square with the selected tile. Click it again to turn tile mode off. |
+| Tile buttons (`BARE_ROAD`, `CENTERLINE_V`, `CENTERLINE_H`, `SHOULDER_LEFT`, `SHOULDER_RIGHT`, `SHOULDER_TOP`, `SHOULDER_BOTTOM`) | Choose which tile to place. `BARE_ROAD` is used if none is selected. |
+
+**Entity spawner (middle group)**
+
+| Control | What it does |
+| --- | --- |
+| **Spawn Cars** (toggle) | While on, clicking the road view adds a car at the clicked square, facing the selected direction, at 25 mph. Up to 10 cars can be added this way at a time. |
+| **Spawn Stoplights** (toggle) | While on, clicking the road view adds a new intersection with traffic lights, centred on the clicked square. |
+| **Stop Spawners** (toggle) | Stops the automatic car spawners. The button then reads **Start Spawners**; click it again to restart them. |
+| Direction buttons (`NORTH`, `SOUTH`, `EAST`, `WEST`) | Choose which way new cars face. `NORTH` is used if none is selected. |
+
+Only one of the tile, car, and stoplight modes can be on at a time. Turning one on turns the others off.
+
+**Simulation controls (bottom group)**
+
+| Control | What it does |
+| --- | --- |
+| **Kill All Cars** | Removes every car. |
+| **Kill All StopLights** | Removes every intersection. Cars then drive straight through. |
+| **Save Map** | Saves the current road tiles to `resources/maps/map01.txt`. See the limitations below. |
+| Pause / Play button | Shows a pause icon while the simulation runs. Click it to pause everything (cars, lights, timers, and spawners). The icon changes to play; click it again to continue. |
+
+### Limitations
+
+- The screen holds at most 30 entities (cars and intersections together). When it is full, spawners wait until cars leave the screen.
+- Buttons pressed while the simulation is paused (for example **Kill All Cars**) take effect when it continues.
+- **Save Map** writes to `resources/maps/map01.txt` relative to the folder the program was started from, so it only works when run from the project folder. The application always starts with the map that was built into it, so a saved map appears at the next launch only after rebuilding (`mvn compile` or `mvn package`).
+- Speeds are converted at 6.29 pixels per metre, so distances and speeds are approximate.
+
 ## AI Use Disclosure
 
 This project used Anthropic's AI coding assistant, Claude Code (the command-line tool), in the limited ways listed below.
@@ -21,9 +115,11 @@ This project used Anthropic's AI coding assistant, Claude Code (the command-line
 
 - **Added empty Javadoc comment templates.** At Lawrence's request, the AI used a small script (kept outside the project) to add empty Javadoc comment blocks above every class, enum, constructor, and method in the 17 files under `src/main/java`, 125 blocks in all. Each block has a `TODO` placeholder where the description goes, plus empty `@param` tags for each parameter, `@return` for methods that return a value, and `@throws` for exceptions a method declares. The AI wrote no descriptions. Lawrence is writing all of the description text. The AI did not change any code, fields, or the test files, and it checked that the project still compiles. Lawrence then asked for the file header blocks the assignment requires, so the AI added a comment block to the top of all 19 `.java` files (including the two test files) with the file name, `Author: Lawrence Cooke`, today's date (December 8, 2026, filled in at Lawrence's request), and a `TODO` placeholder for the purpose, which Lawrence fills in. The AI also explained the usual conventions for writing Javadoc descriptions (summary sentence, tag wording, and HTML/inline tags) so Lawrence could write them.
 
+- **Wrote the User Guide section of this README.** At Lawrence's request, the AI wrote the project description and the "User Guide" section at the top of this README: requirements, installation, the two ways to run the program, what the window shows, what happens at startup, a table of every control, and the program's limitations. The course spec PDF was not in the repository, so the AI wrote the guide from the source code (mainly `StatusPanel.java`, `EntityCollection.java`, `Stoplight.java`, `Car.java`, `TileManager.java`, and `pom.xml`). It built the jar to check the run commands and that the images and map are packaged inside it. It did not change any source files. The user's guide in the graded project report is a separate deliverable that Lawrence writes.
+
 ### Summary
 
-The AI has not written any of the program's Java code. The only Java files it created are the Maven template's placeholder `App.java` and `AppTest.java`, which it did not change. It added empty Javadoc templates and file header blocks (comments only, with no descriptions or purposes) to the project's `.java` files.
+The AI has not written any of the program's Java code. The only Java files it created are the Maven template's placeholder `App.java` and `AppTest.java`, which it did not change. It added empty Javadoc templates and file header blocks (comments only, with no descriptions or purposes) to the project's `.java` files. It also wrote the User Guide section of this README.
 
 <!-- TODO: Keep this section up to date. If you use AI for anything else later (code review,
      debugging help, explanations, test ideas, documentation), add it here, and say which
