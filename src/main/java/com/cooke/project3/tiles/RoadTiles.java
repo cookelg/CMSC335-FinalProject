@@ -1,5 +1,14 @@
+/*
+ * File: RoadTiles.java
+ * Date: December 8, 2026
+ * Author: Lawrence Cooke
+ * Purpose: Road tile enum class
+ */
 package com.cooke.project3.tiles;
 
+/**
+ * Enum class used to correlate tile type to the values found in the 2D array
+ */
 public enum RoadTiles {
     BARE_ROAD(0),
     CENTERLINE_V(1),
@@ -11,10 +20,20 @@ public enum RoadTiles {
 
     private final int index;
 
+    /**
+     * Constructs an Enum object with the given value that reads the map tile
+     *
+     * @param index
+     */
     RoadTiles(int index) {
         this.index = index;
     }
 
+    /**
+     * returns the corresponding tile type
+     *
+     * @return
+     */
     public int getIndex() {
         return index;
     }

@@ -1,17 +1,36 @@
+/*
+ * File: KeyHandler.java
+ * Date: December 8, 2026
+ * Author: Lawrence Cooke
+ * Purpose: Key handler class, used for testing only
+ */
 package com.cooke.project3.utils;
 
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
+/**
+ * TODO
+ */
 public class KeyHandler implements KeyListener {
     public boolean upPressed, downPressed, leftPressed, rightPressed;
     public boolean isMoving = false;
 
+    /**
+     * TODO
+     *
+     * @param e
+     */
     @Override
     public void keyTyped(KeyEvent e) {
 
     }
 
+    /**
+     * TODO
+     *
+     * @param e
+     */
     @Override
     public void keyPressed(KeyEvent e) {
 
@@ -39,6 +58,11 @@ public class KeyHandler implements KeyListener {
         }
     }
 
+    /**
+     * TODO
+     *
+     * @param e
+     */
     @Override
     public void keyReleased(KeyEvent e) {
         int code = e.getKeyCode();

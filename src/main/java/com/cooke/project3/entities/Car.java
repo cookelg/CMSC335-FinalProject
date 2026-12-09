@@ -1,3 +1,9 @@
+/*
+ * File: Car.java
+ * Date: December 8, 2026
+ * Author: Lawrence Cooke
+ * Purpose: Defined the Car class
+ */
 package com.cooke.project3.entities;
 
 import java.awt.Dimension;
@@ -14,6 +20,11 @@ import com.cooke.project3.main.Settings;
 import com.cooke.project3.utils.Direction;
 import com.cooke.project3.utils.SpriteState;
 
+/**
+ * A Car entity, drives north/south/east/west at a constant velocity, stops for
+ * stoplights and other stopped cars, will start moving again as soon as it
+ * front bounding box is clear
+ */
 public class Car extends Entity {
     public boolean beingChecked = false;
 
@@ -43,6 +54,14 @@ public class Car extends Entity {
     Rectangle bbWest = new Rectangle(bbDimension);
     Rectangle bbSouth = new Rectangle(bbDimension);
 
+    /**
+     * constructs a car enitity at the given grid, starts driving in the given
+     * direction at 25 miles per hour
+     *
+     * @param x
+     * @param y
+     * @param direction direction of travel
+     */
     public Car(int x, int y, Direction direction) {
         this.x = x;
         this.y = y;
@@ -54,6 +73,15 @@ public class Car extends Entity {
         updateBoundingBox();
     }
 
+    /**
+     * constructs a car with a speed parameter, the car will simulate the given mph
+     * speed
+     *
+     * @param x
+     * @param y
+     * @param direction
+     * @param MPH       simlulated miles per hour
+     */
     public Car(int x, int y, Direction direction, int MPH) {
         this.x = x;
         this.y = y;
@@ -65,6 +93,9 @@ public class Car extends Entity {
         updateBoundingBox();
     }
 
+    /**
+     * Helper function to load the animation images
+     */
     public void loadImages() {
         try {
             BufferedImage[] nb = {
@@ -93,6 +124,10 @@ public class Car extends Entity {
 
     }
 
+    /**
+     * updates the collision detection boxes depending on the direction of travel,
+     * can update live if inputs are configured
+     */
     public void updateBoundingBox() {
         int spriteX = this.x;
         int spriteY = this.y;
@@ -140,12 +175,26 @@ public class Car extends Entity {
         this.setBoundingBox(Direction.SOUTH, bbSouth);
     }
 
+    /**
+     * get the current image depending on the direction, the car's brake lights will
+     * turn on when stopped
+     *
+     * @param d
+     * @return
+     */
     public BufferedImage getImage(Direction d) {
         if (this.state == SpriteState.MOVING)
             return super.getImage(d, 0);
         return super.getImage(d, 1);
     }
 
+    /**
+     * Front collision checker, returns true only if front sensor detects a
+     * collision, fron sensor is set slightly in front of car
+     *
+     * @param entity
+     * @return
+     */
     public boolean checkFrontCollisionWith(Entity entity) {
         if (distanceFromCar(entity) <= Settings.tileSize * 4) {
             Rectangle mySensor = this.getBoundingBox(this.getDirection());
@@ -158,6 +207,13 @@ public class Car extends Entity {
         return false;
     }
 
+    /**
+     * collision checker for cars specifically, reads the other cars body bounding
+     * boxes.
+     *
+     * @param otherCar
+     * @return if the other car can sense this car's collision
+     */
     public boolean checkFrontCollisionWithCar(Car otherCar) {
         if (distanceFromCar(otherCar) <= Settings.tileSize * 4) {
             Rectangle mySensor = this.getBoundingBox(this.getDirection());
@@ -193,6 +249,12 @@ public class Car extends Entity {
         return false;
     }
 
+    /**
+     * checks if another car hit this car from behind
+     *
+     * @param otherCar
+     * @return true if another car hit my body
+     */
     public boolean checkBodyCollisionFromOther(Car otherCar) {
         // only check cars from withing a 4 tile radius
         if (distanceFromCar(otherCar) <= Settings.tileSize * 4) {
@@ -230,6 +292,12 @@ public class Car extends Entity {
         return false;
     }
 
+    /**
+     * calculates the distance from a car to another enitity
+     *
+     * @param entity
+     * @return the pixel distance
+     */
     public double distanceFromCar(Entity entity) {
 
         int dX = this.x - entity.x;
@@ -237,6 +305,12 @@ public class Car extends Entity {
         return Math.sqrt((double) (dX * dX) + (double) (dY * dY));
     }
 
+    /**
+     * calculates the distance from a given point
+     *
+     * @param p
+     * @return
+     */
     public double distanceFromPoint(Point p) {
 
         int dX = this.x - p.x;
@@ -244,6 +318,9 @@ public class Car extends Entity {
         return Math.sqrt((double) (dX * dX) + (double) (dY * dY));
     }
 
+    /**
+     * overridden update function, car position will only update if status is MOVING
+     */
     @Override
     public void update() {
 
@@ -297,6 +374,11 @@ public class Car extends Entity {
         }
     }
 
+    /**
+     * draws the car after update
+     *
+     * @param g2
+     */
     @Override
     public void draw(Graphics2D g2) {
 
@@ -307,27 +389,45 @@ public class Car extends Entity {
         g2.drawImage(image, this.x, this.y, Settings.tileSize, Settings.tileSize, null);
     }
 
+    /**
+     * TODO
+     *
+     * @return
+     */
     @Override
     public String toString() {
         return String.format("Car: (%d, %d), live speed: %d MPH, distance: %.2f m, time driving: %s, Current State: %s",
                 this.x, this.y, getLiveMPH(), getMetersTravelled(), this.timer, this.getState());
     }
 
+    /**
+     * gets the total meters traveled, distance member variable is updated at every
+     * game tick
+     *
+     * @return
+     */
     public double getMetersTravelled() {
         return this.totalPixelsTravelled * METERS_PER_PIXEL;
 
     }
 
+    /**
+     * TODO
+     *
+     * @return
+     */
     public double getVelocity() {
         return this.velocity;
     }
 
+    /**
+     * gets a re-calculated velocity after measure the actual number of pixels
+     * travelled over time
+     *
+     * @return
+     */
     public int getLiveMPH() {
         return (int) Math.round(this.actualVelocity / MPH_CONVERSION);
     }
 
-}
-
-enum SpawnType {
-    USER, SPAWNER;
 }

@@ -1,3 +1,9 @@
+/*
+ * File: TileManager.java
+ * Date: December 8, 2026
+ * Author: Lawrence Cooke
+ * Purpose: Tile Manager Class
+ */
 package com.cooke.project3.tiles;
 
 import java.awt.Graphics2D;
@@ -16,11 +22,18 @@ import javax.imageio.ImageIO;
 
 import com.cooke.project3.main.Settings;
 
+/**
+ * Stores the images for map tiles, controls the locations of the map tiles on
+ * screen
+ */
 public class TileManager {
     Tile[] tiles;
     int[][] tileMap;
     ReentrantLock tileLock = new ReentrantLock();
 
+    /**
+     * constructs a new tile manager
+     */
     public TileManager() {
         this.tileMap = new int[Settings.maxScreenRow][Settings.maxScreenCol];
         tiles = new Tile[10];
@@ -29,6 +42,9 @@ public class TileManager {
 
     }
 
+    /**
+     * Helper method to load the map tile images from the resources folder
+     */
     public void getTileImages() {
         try {
             tiles[0] = new Tile();
@@ -57,6 +73,13 @@ public class TileManager {
 
     }
 
+    /**
+     * finds the appropriate tile to the map to be drawn
+     *
+     * @param x
+     * @param y
+     * @param tile
+     */
     public void addTile(int x, int y, RoadTiles tile) {
         try {
             tileLock.lock();
@@ -79,6 +102,10 @@ public class TileManager {
         }
     }
 
+    /**
+     * Save the map to a file so that user altered map will reload with changes on
+     * next open
+     */
     public void saveMapToFile() {
         int[][] mapCopy;
         try {
@@ -106,6 +133,9 @@ public class TileManager {
         }
     }
 
+    /**
+     * Loads the saved map from the resources directory
+     */
     public void loadDefaultMap() {
         try {
             tileLock.lock();
@@ -129,6 +159,11 @@ public class TileManager {
         }
     }
 
+    /**
+     * Draws each map file in the 2D Array
+     *
+     * @param g2
+     */
     public void draw(Graphics2D g2) {
         try {
             tileLock.lock();

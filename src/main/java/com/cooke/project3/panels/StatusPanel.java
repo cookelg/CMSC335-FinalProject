@@ -1,3 +1,9 @@
+/*
+ * File: StatusPanel.java
+ * Date: December 8, 2026
+ * Author: Lawrence Cooke
+ * Purpose: Holds all buttons and control mechanisms
+ */
 package com.cooke.project3.panels;
 
 import java.awt.Color;
@@ -35,6 +41,9 @@ import com.cooke.project3.tiles.TileManager;
 import com.cooke.project3.utils.Direction;
 import com.cooke.project3.utils.EntityCollection;
 
+/**
+ * A Panel that contains all control buttons
+ */
 public class StatusPanel extends JPanel implements MouseListener {
     private final EntityCollection entities;
     private final TileManager tileM;
@@ -103,6 +112,18 @@ public class StatusPanel extends JPanel implements MouseListener {
     Future<?> gameLoop;
     boolean paused = false;
 
+    /**
+     * Constructs a StatusPanel Class with control buttons
+     *
+     * @param lp                the live panel that displays the car sprites
+     * @param entities          controls access to the entities on the live panel
+     * @param tileM             tile manager to draw and update the map
+     * @param taskScheduler     Scheduled executor service passed in after the
+     *                          despawner is scheduled
+     * @param gameLoopScheduler Isolated executor service used to control the game
+     *                          loop
+     * @param gameLoop          controls the ability to pause and play the game loop
+     */
     public StatusPanel(LivePanel lp, EntityCollection entities, TileManager tileM,
             ScheduledExecutorService taskScheduler, ExecutorService gameLoopScheduler, Future<?> gameLoop) {
         this.entities = entities;
@@ -125,11 +146,13 @@ public class StatusPanel extends JPanel implements MouseListener {
         loadEntitySpawner();
         loadControls();
         loadInitialLights();
-        // TODO: and this, also add a pause/start button / functionality
         loadDefaultSpawnersOnStartup();
         startDefaultSpawners();
     }
 
+    /**
+     * Helper function to load the default car spawner threads
+     */
     private void loadDefaultSpawnersOnStartup() {
         defaultSpawnersNB = new CarSpawner[] {
                 new CarSpawner(entities, Direction.NORTH, northboundP) };
@@ -152,6 +175,9 @@ public class StatusPanel extends JPanel implements MouseListener {
         defaultCarSpawners.put(Direction.WEST, defaultSpawnersWB);
     }
 
+    /**
+     * Starts the default spawner threads at their original position
+     */
     public void startDefaultSpawners() {
 
         for (Direction d : defaultCarSpawners.keySet()) {
@@ -166,6 +192,9 @@ public class StatusPanel extends JPanel implements MouseListener {
         defaultSpawnersPaused = false;
     }
 
+    /**
+     * Stops the default spawner threads, removed and discards the Futures
+     */
     public void stopDefaultSpawners() {
 
         for (Direction d : defaultCarSpawnerTasks.keySet()) {
@@ -177,6 +206,9 @@ public class StatusPanel extends JPanel implements MouseListener {
         defaultSpawnersPaused = true;
     }
 
+    /**
+     * Helper function to load the default stoplights
+     */
     private void loadInitialLights() {
         Point p1 = new Point(455, 183);
         Point p2 = new Point(455, 376);
@@ -199,6 +231,9 @@ public class StatusPanel extends JPanel implements MouseListener {
 
     }
 
+    /**
+     * Helper function to initialize the button group for editing map tiles
+     */
     private void loadTileDropper() {
 
         this.topPanel.add(tBtnTiles);
@@ -231,6 +266,9 @@ public class StatusPanel extends JPanel implements MouseListener {
         }
     }
 
+    /**
+     * Helper function to load the button group that controls entity spawning
+     */
     private void loadEntitySpawner() {
         this.midPanel.add(tBtnSpawnCar);
         tBtnSpawnCar.addItemListener(e -> {
@@ -287,6 +325,10 @@ public class StatusPanel extends JPanel implements MouseListener {
         }
     }
 
+    /**
+     * Helper function that loads the play/pause buttons, the save map buttons, and
+     * the entity clearing buttons
+     */
     public void loadControls() {
         try {
             BufferedImage imgPlay = ImageIO.read(getClass().getResourceAsStream("/icons/play.png"));
@@ -343,6 +385,11 @@ public class StatusPanel extends JPanel implements MouseListener {
         this.bottomPanel.add(btnPlayPause);
     }
 
+    /**
+     * Mouse Event Handler, used to get spawn positions from cursor
+     *
+     * @param e
+     */
     @Override
     public void mouseClicked(MouseEvent e) {
         this.clickedCoords = new Point(e.getX(), e.getY());

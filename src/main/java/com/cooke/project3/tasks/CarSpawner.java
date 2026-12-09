@@ -1,3 +1,9 @@
+/*
+ * File: CarSpawner.java
+ * Date: December 8, 2026
+ * Author: Lawrence Cooke
+ * Purpose: Runnable class that represents a task that spawns cars at limited random intervals
+ */
 package com.cooke.project3.tasks;
 
 import java.awt.Point;
@@ -6,6 +12,9 @@ import com.cooke.project3.entities.Car;
 import com.cooke.project3.utils.Direction;
 import com.cooke.project3.utils.EntityCollection;
 
+/**
+ * A car spawner runnable that spawns cars at random controlled intervals
+ */
 public class CarSpawner implements Runnable {
     private final Direction direction;
     private final int x;
@@ -14,6 +23,16 @@ public class CarSpawner implements Runnable {
     private long spawnRateMillis;
     private static final long defaultRate = 500;
 
+    /**
+     * constructs a carspawner that spawn cars at the default velocity at the given
+     * direction, the spawn rate lengthens the random interval between spawns
+     *
+     * @param entities
+     * @param d
+     * @param x
+     * @param y
+     * @param spawnRateMillis
+     */
     public CarSpawner(EntityCollection entities, Direction d, int x, int y, long spawnRateMillis) {
         this.entities = entities;
         this.direction = d;
@@ -57,6 +76,10 @@ public class CarSpawner implements Runnable {
         return this.spawnRateMillis;
     }
 
+    /**
+     * runnable function, places 2 new cars into the entities controller at random
+     * intervals, and at random speeds between 25 and 35 miles per hour
+     */
     @Override
     public void run() {
         try {

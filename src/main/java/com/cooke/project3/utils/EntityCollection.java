@@ -1,3 +1,9 @@
+/*
+ * File: EntityCollection.java
+ * Date: December 8, 2026
+ * Author: Lawrence Cooke
+ * Purpose: EntityCllection class used to control access to the entities
+ */
 package com.cooke.project3.utils;
 
 import java.awt.Color;
@@ -14,6 +20,10 @@ import com.cooke.project3.main.Settings;
 import java.util.EnumMap;
 import java.util.Map;
 
+/**
+ * Entity collection class used to contol thread access to the data structures
+ * containing the entities on screen
+ */
 public class EntityCollection {
 
     private ReentrantLock entitiesLock = new ReentrantLock();
@@ -36,6 +46,12 @@ public class EntityCollection {
     private int entityCount = 0;
     private int capacity;
 
+    /**
+     * instantiates a new enntity collection with a given capacity to prevent too
+     * many entities from spawning
+     *
+     * @param capacity
+     */
     public EntityCollection(int capacity) {
         this.capacity = capacity;
         carSpawnerCounts.put(Direction.NORTH, 0);
@@ -48,6 +64,9 @@ public class EntityCollection {
         carSpawnerCaps.put(Direction.WEST, carSpawnCapH);
     }
 
+    /**
+     * starts/stops the game loop, holds the lock until the play buton is pressed
+     */
     public void togglePause() {
         try {
             entitiesLock.lock();
@@ -66,6 +85,12 @@ public class EntityCollection {
 
     }
 
+    /**
+     * despawn all entities that match the given state
+     *
+     * @param state
+     * @return
+     */
     public int despawn(SpriteState state) {
         int despawns = 0;
         try {
@@ -98,6 +123,9 @@ public class EntityCollection {
         return despawns;
     }
 
+    /**
+     * kills all entities on screen
+     */
     public void killAll() {
         if (entityCount > 0) {
             try {
@@ -126,6 +154,9 @@ public class EntityCollection {
         }
     }
 
+    /**
+     * kills all cars on screen
+     */
     public void killAllCars() {
         try {
             entitiesLock.lock();
@@ -152,6 +183,9 @@ public class EntityCollection {
 
     }
 
+    /**
+     * kills all stoplights on screen
+     */
     public void killAllLights() {
         if (entityCount > 0) {
             try {
@@ -172,6 +206,11 @@ public class EntityCollection {
         }
     }
 
+    /**
+     * despawns cars with a given state
+     *
+     * @param state
+     */
     public void forceDespawn(SpriteState state) {
         try {
             entitiesLock.lock();
@@ -201,6 +240,11 @@ public class EntityCollection {
         }
     }
 
+    /**
+     * puts a car into the Cars Enum Map if there is room
+     *
+     * @param car
+     */
     public void putCar(Car car) {
         try {
             entitiesLock.lock();
@@ -232,6 +276,14 @@ public class EntityCollection {
         }
     }
 
+    /**
+     * User will use this method to spawn a car with the cursor from Status Panel
+     *
+     * @param x
+     * @param y
+     * @param direction
+     * @param velocity
+     */
     public void spawnCar(int x, int y, Direction direction, int velocity) {
         try {
             entitiesLock.lock();
@@ -263,6 +315,13 @@ public class EntityCollection {
         }
     }
 
+    /**
+     * Puts a stoplight into the stoplight enum map
+     *
+     * @param x
+     * @param y
+     * @param direction
+     */
     public void spawnStoplight(int x, int y, Direction direction) {
         try {
             entitiesLock.lock();
@@ -287,6 +346,9 @@ public class EntityCollection {
         }
     }
 
+    /**
+     * updates all entity positions
+     */
     public void updateEntities() {
         try {
             entitiesLock.lock();
@@ -311,6 +373,9 @@ public class EntityCollection {
         }
     }
 
+    /**
+     * detects all collisions from cars and stoplights
+     */
     public void collisionUpdate() {
         // 1) stop cars running into things
         for (Car car : cars) {
@@ -353,6 +418,11 @@ public class EntityCollection {
         }
     }
 
+    /**
+     * draws all entities to the live panel
+     *
+     * @param g2
+     */
     public void drawEntities(Graphics2D g2) {
         try {
             entitiesLock.lock();
@@ -373,6 +443,12 @@ public class EntityCollection {
         }
     }
 
+    /**
+     * draws the car location, live speed, state, and distance travelled in the top
+     * left of live panel
+     *
+     * @param g2
+     */
     public void drawCarInformation(Graphics2D g2) {
         try {
             entitiesLock.lock();

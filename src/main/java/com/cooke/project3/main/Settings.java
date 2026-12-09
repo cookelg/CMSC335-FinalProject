@@ -1,7 +1,17 @@
+/*
+ * File: Settings.java
+ * Date: December 8, 2026
+ * Author: Lawrence Cooke
+ * Purpose: Used mostly to hold the screen settings, time intervals, and sizes
+ */
 package com.cooke.project3.main;
 
 import java.awt.Point;
 
+/**
+ * Settings class provides helper functions for calculating positions and
+ * defines constants
+ */
 public class Settings {
     // Frame rate / time settings
     public static final double FPS = 60; // do not change to zero
@@ -23,34 +33,43 @@ public class Settings {
 
     public static final int SPAWNER_CAP = 15;
 
+    /**
+     * Gets the upper left screen coordinate of the tile that contains the Point
+     *
+     * @param p the raw coordinates
+     * @return the coordinates to the tile that contains the input coordinates
+     */
     public static Point getTileUpperLeftCoord(Point p) {
         return new Point(getTileColFromX(p.x) * tileSize, getTileRowFromY(p.y) * tileSize);
     }
 
+    /**
+     * Gets onle the x value of the corresponding tile
+     *
+     * @param x
+     * @return
+     */
     public static int getTileColFromX(int x) {
         return x / tileSize;
     }
 
+    /**
+     * Gets the y value of the corresponding tile
+     *
+     * @param y
+     * @return
+     */
     public static int getTileRowFromY(int y) {
         return y / tileSize;
     }
 
+    /**
+     * Helper function that instantiates an array that the map tile mappings are
+     * placed into
+     *
+     * @return
+     */
     public static int[][] getTileArray() {
         return new int[maxScreenRow][maxScreenCol];
     }
-
-    /*
-     * Settings to control:
-     * - Car Speed
-     * - Stoplight color rates
-     * - Car spawn rates
-     * - Clear all Cars
-     * - Pause/start time
-     * - Change time rate
-     * - Kill cars
-     * - Spawn cars
-     * - Kill stop lights
-     * - Change entity states
-     */
-
 }

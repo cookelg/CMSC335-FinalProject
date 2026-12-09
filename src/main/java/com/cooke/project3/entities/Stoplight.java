@@ -1,3 +1,9 @@
+/*
+ * File: Stoplight.java
+ * Date: December 8, 2026
+ * Author: Lawrence Cooke
+ * Purpose: Defines a Stoplight entity
+ */
 package com.cooke.project3.entities;
 
 import java.awt.Dimension;
@@ -13,6 +19,11 @@ import com.cooke.project3.main.Settings;
 import com.cooke.project3.utils.Direction;
 import com.cooke.project3.utils.SpriteState;
 
+/**
+ * A 4-way intersection with Stoplight facing in 4 directions, changes color
+ * every 5 seconds by default, stops cars when
+ * the light is red, assumes right hand side of road drivers
+ */
 public class Stoplight extends Entity {
     final long secToMilli = 1000;
     final long GREEN_TIMER = 5 * secToMilli;
@@ -38,6 +49,15 @@ public class Stoplight extends Entity {
 
     BufferedImage[] images = new BufferedImage[4];
 
+    /**
+     * Constructs a stoplight, all lights will initialize red, if instatiated with
+     * direction set to north or south, north and south will turn green first
+     * for northbound and southbound traffic
+     *
+     * @param x         x position
+     * @param y         y position
+     * @param direction direction that will turn green first
+     */
     public Stoplight(int x, int y, Direction direction) {
         this.x = x;
         this.y = y;
@@ -54,6 +74,13 @@ public class Stoplight extends Entity {
         loadBoundingBoxes();
     }
 
+    /**
+     * Constructs a stoplight oriented north, north/south traffic will turn green
+     * first
+     *
+     * @param x
+     * @param y
+     */
     public Stoplight(int x, int y) {
         this.x = x;
         this.y = y;
@@ -70,6 +97,9 @@ public class Stoplight extends Entity {
         loadBoundingBoxes();
     }
 
+    /**
+     * Helper function to load images from resources folder
+     */
     public void loadImages() {
         try {
             BufferedImage[] nb = {
@@ -109,6 +139,9 @@ public class Stoplight extends Entity {
         }
     }
 
+    /**
+     * Helper function to initialize the locations of the stoplight tiles
+     */
     public void loadLights() {
         this.centerGridP = Settings.getTileUpperLeftCoord(new Point(x, y));
 
@@ -122,6 +155,9 @@ public class Stoplight extends Entity {
         this.leftLightP = new Point(centerX - ts, centerY);
     }
 
+    /**
+     * Helper function to load the collision detection boxes
+     */
     public void loadBoundingBoxes() {
         int centerX = centerGridP.x;
         int centerY = centerGridP.y;
@@ -144,6 +180,11 @@ public class Stoplight extends Entity {
         this.boundingBoxes.put(Direction.EAST, boundingBoxL);
     }
 
+    /**
+     * Setter function to scale the yellow light timer
+     *
+     * @param scale
+     */
     public void setYellowScale(int scale) {
         int oldScale = this.yellowScale;
         if (scale == 0) {
@@ -167,7 +208,16 @@ public class Stoplight extends Entity {
             this.yellowTimer = this.secToMilli * 15;
     }
 
+    /**
+     * Collision checker and updater, if a car is touching the corresponding
+     * direction's bounding box and the light is red, the car's state will be update
+     * to STOPPED_AT_LIGHT
+     *
+     * @param car Car entities are checked in a loop
+     * @return true is car is colliding, false if its not
+     */
     public boolean checkCarCollision(Car car) {
+        // cars outside of a 4 tile radius are passed over
         int limit = Settings.tileSize * 4;
         boolean proximityB = car.distanceFromPoint(this.bottomLightP) <= limit;
         boolean proximityR = car.distanceFromPoint(this.rightLightP) <= limit;
@@ -222,6 +272,10 @@ public class Stoplight extends Entity {
         return false;
     }
 
+    /**
+     * animation method to change the light color, lights will turn off before
+     * changing color
+     */
     public void updateImageArray() {
         switch (this.getState()) {
             case ALL_RED:
@@ -289,6 +343,9 @@ public class Stoplight extends Entity {
          */
     }
 
+    /**
+     * Overriden update function, contols the light timers
+     */
     @Override
     public void update() {
         this.timer.addGameTick(Settings.FRAME_TICK_NANO);
@@ -415,6 +472,11 @@ public class Stoplight extends Entity {
         }
     }
 
+    /**
+     * Draws stoplights after update
+     *
+     * @param g2
+     */
     @Override
     public void draw(Graphics2D g2) {
 

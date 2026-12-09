@@ -1,3 +1,9 @@
+/*
+ * File: MainTest.java
+ * Date: December 8, 2026
+ * Author: Lawrence Cooke
+ * Purpose: TODO
+ */
 package com.cooke.project3.main;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
