@@ -112,6 +112,8 @@ public class StatusPanel extends JPanel implements MouseListener {
     Future<?> gameLoop;
     boolean paused = false;
 
+    JToggleButton tBtnToggleCarInformation = new JToggleButton("Toggle Car Data Display");
+
     /**
      * Constructs a StatusPanel Class with control buttons
      *
@@ -383,6 +385,11 @@ public class StatusPanel extends JPanel implements MouseListener {
         });
 
         this.bottomPanel.add(btnPlayPause);
+
+        this.bottomPanel.add(tBtnToggleCarInformation);
+        tBtnToggleCarInformation.addActionListener(e -> {
+            entities.toggleCarInformation();
+        });
     }
 
     /**

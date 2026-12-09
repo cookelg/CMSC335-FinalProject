@@ -46,6 +46,8 @@ public class EntityCollection {
     private int entityCount = 0;
     private int capacity;
 
+    private boolean displayCarData = false;
+
     /**
      * instantiates a new enntity collection with a given capacity to prevent too
      * many entities from spawning
@@ -450,23 +452,36 @@ public class EntityCollection {
      * @param g2
      */
     public void drawCarInformation(Graphics2D g2) {
+        if (displayCarData) {
+            try {
+                entitiesLock.lock();
+                while (paused)
+                    _needsUnPaused.await();
+                for (int i = 0; i < cars.size(); i++) {
+                    String carInfo = cars.get(i).toString();
+                    g2.setColor(Color.WHITE);
+                    g2.drawString(carInfo, Settings.tileSize, Settings.tileSize + Settings.tileSize * i);
+                }
+                if (entitiesLock.hasWaiters(_needsUnPaused))
+                    _needsUnPaused.signal();
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            } finally {
+                entitiesLock.unlock();
+            }
+        }
+    }
+
+    public void toggleCarInformation() {
         try {
             entitiesLock.lock();
-            while (paused)
-                _needsUnPaused.await();
-            for (int i = 0; i < cars.size(); i++) {
-                String carInfo = cars.get(i).toString();
-                g2.setColor(Color.WHITE);
-                g2.drawString(carInfo, Settings.tileSize, Settings.tileSize + Settings.tileSize * i);
-            }
-            if (entitiesLock.hasWaiters(_needsUnPaused))
-                _needsUnPaused.signal();
-        } catch (InterruptedException e) {
-            e.printStackTrace();
+            if (displayCarData)
+                this.displayCarData = false;
+            else
+                this.displayCarData = true;
         } finally {
             entitiesLock.unlock();
         }
-
     }
 
     public String getSpawnCounts() {
